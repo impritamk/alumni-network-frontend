@@ -972,3 +972,235 @@ body.dark-mode .microlink_card__content_url {
 .referral-inline-copy:hover {
   background-color: var(--card-bg);
 }
+
+/* ==========================================
+   MOBILE-FIRST JOB BOARD & JOB FORM MODAL
+   ========================================== */
+.jobs-page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 18px;
+  flex-wrap: wrap;
+}
+
+.jobs-page-subtitle {
+  margin: 4px 0 0 0;
+  font-size: 13.5px;
+  color: var(--text-muted);
+}
+
+.jobs-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.job-card {
+  margin-bottom: 0;
+}
+
+.job-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.job-card-title {
+  margin: 0 0 4px 0;
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--text-main);
+}
+
+.job-card-company {
+  margin: 0;
+  font-size: 14.5px;
+  color: var(--text-muted);
+}
+
+.job-card-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.job-card-details {
+  margin-top: 12px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border-color);
+}
+
+.job-card-details h4 {
+  margin: 0 0 6px 0;
+  font-size: 14px;
+}
+
+.job-card-copy {
+  margin: 0 0 12px 0;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  font-size: 14px;
+}
+
+.job-apply-meta {
+  padding: 10px 12px;
+  background-color: var(--surface-subtle);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-main);
+  margin-bottom: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 13px;
+}
+
+.job-apply-meta-label {
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.job-apply-meta a {
+  color: var(--accent);
+  font-weight: 600;
+  word-break: break-all;
+}
+
+.job-posted-by {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--text-muted);
+}
+
+.job-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.job-apply-btn {
+  flex: 1 1 140px;
+}
+
+.job-copy-btn {
+  flex: 0 1 auto;
+}
+
+.job-modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(9, 9, 11, 0.58);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  padding: 14px;
+}
+
+.job-modal-card {
+  max-width: 580px;
+  width: 100%;
+  max-height: 90vh;
+  overflow-y: auto;
+  margin-bottom: 0;
+}
+
+.job-modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding-bottom: 12px;
+  margin-bottom: 14px;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.job-modal-close {
+  background: transparent;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-main);
+  width: 44px;
+  height: 44px;
+  font-size: 24px;
+  line-height: 1;
+  cursor: pointer;
+  color: var(--text-muted);
+}
+
+.job-autofill-box {
+  background-color: var(--surface-subtle);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-main);
+  margin-bottom: 14px;
+  overflow: hidden;
+}
+
+.job-autofill-toggle {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 14px;
+  background: transparent;
+  border: none;
+  color: var(--text-main);
+  font-family: var(--font-sans);
+  font-size: 13.5px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  cursor: pointer;
+  text-align: left;
+}
+
+.job-autofill-body {
+  padding: 0 14px 14px;
+}
+
+.job-form-row {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+@media (min-width: 520px) {
+  .job-form-row {
+    flex-direction: row;
+    gap: 10px;
+  }
+}
+
+.job-share-checkbox {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 10px 12px;
+  margin-top: 4px;
+  border-radius: var(--radius-main);
+  border: 1px solid var(--border-color);
+  background-color: var(--surface-subtle);
+  color: var(--text-main);
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.job-share-checkbox input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+.job-modal-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 16px;
+}
