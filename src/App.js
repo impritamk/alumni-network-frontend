@@ -1,8 +1,9 @@
 import "./styles.css";
 import React, { useState, useEffect, lazy, Suspense } from "react";
-import { BrowserRouter as Router, Routes, Route, Navigate, Link, useNavigate } from "react-router-dom";
+import { BrowserRouter as Router, Routes, Route, Navigate } from "react-router-dom";
 import axios from "axios";
 import toast, { Toaster } from "react-hot-toast";
+import Navbar from "./components/Navbar";
 
 const LoginPage = lazy(() => import('./pages/LoginPage'));
 const RegisterPage = lazy(() => import('./pages/RegisterPage'));
@@ -98,126 +99,6 @@ const AuthProvider = ({ children }) => {
     <AuthContext.Provider value={{ user, login, register, logout, loading }}>
       {children}
     </AuthContext.Provider>
-  );
-};
-
-// ==============================
-// NAVBAR WITH SLEEK DRAWER
-// ==============================
-const Navbar = () => {
-  const { user, logout } = useAuth(); 
-  const navigate = useNavigate(); 
-  const [menuOpen, setMenuOpen] = useState(false);
-  const [indicators, setIndicators] = useState({ hasNewJobs: false, hasUnreadMessages: false });
-  
-  const [isDark, setIsDark] = useState(() => {
-    const savedTheme = localStorage.getItem("theme");
-    const isDarkMode = savedTheme === "dark";
-    if (isDarkMode) {
-      document.body.classList.add("dark-mode");
-    }
-    return isDarkMode;
-  }); 
-  
-  useEffect(() => { 
-    if (user) { 
-      const fetchInd = async () => { 
-        try { 
-          const res = await axios.get("/api/user/indicators"); 
-          setIndicators(res.data); 
-        } catch (err) { } 
-      }; 
-      fetchInd(); 
-      const int = setInterval(fetchInd, 60000); 
-      return () => clearInterval(int); 
-    } 
-  }, [user]);
-  
-  const doLogout = () => { 
-    logout(); 
-    navigate("/login"); 
-  };
-
-  const toggleDarkMode = () => { 
-    const newMode = !isDark;
-    setIsDark(newMode);
-    
-    if (newMode) {
-      document.body.classList.add("dark-mode");
-      localStorage.setItem("theme", "dark"); 
-    } else {
-      document.body.classList.remove("dark-mode");
-      localStorage.setItem("theme", "light"); 
-    }
-  };
-
-  const Dot = () => (
-    <span style={{ position: "absolute", top: "-5px", right: "-10px", width: "8px", height: "8px", background: "#ef4444", borderRadius: "50%", boxShadow: "0 0 0 2px var(--card-bg)" }}></span>
-  );
-
-  return (
-    <div className="card" style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "12px 30px", margin: "12px 16px", borderRadius: "12px", borderBottom: "none", minHeight: "60px", position: "relative" }}>
-      <Link to="/" style={{ textDecoration: "none", fontSize: "22px", fontWeight: "800", display: "flex", alignItems: "center", gap: "10px" }}>
-        <img src="/logo-connectalumni.svg" alt="Logo" style={{ width: "40px", height: "40px", filter: isDark ? "invert(1) brightness(2)" : "none", transition: "filter 0.3s ease" }} />
-        <div style={{ fontFamily: "'Poppins', sans-serif", letterSpacing: "-0.5px" }}>
-          <span style={{ color: isDark ? "#f8fafc" : "#0f172a" }}>Connect</span>
-          <span style={{ color: "#2563eb" }}>Alumni</span>
-        </div>
-      </Link>
-      
-      <div className="navbar-desktop-menu">
-        <Link to="/" className="nav-link">Feed</Link>
-        <Link to="/dashboard" className="nav-link">Dashboard</Link>
-        <Link to="/alumni" className="nav-link">Alumni</Link>
-        <Link to="/connections" className="nav-link">Connections</Link>
-        
-        <Link to="/messages" onClick={() => setIndicators(prev => ({...prev, hasUnreadMessages: false}))} className="nav-link" style={{position:'relative'}}>
-          Messages {indicators.hasUnreadMessages && <Dot />}
-        </Link>
-
-        <Link to="/jobs" onClick={() => setIndicators(prev => ({...prev, hasNewJobs: false}))} className="nav-link" style={{position:'relative'}}>
-          Jobs {indicators.hasNewJobs && <Dot />}
-        </Link>
-        
-        {user?.role === 'admin' && (
-          <Link to="/admin" style={{ color: "#ef4444", fontWeight: "700", fontSize: "14px", transition: "color 0.3s" }}>Admin Panel</Link>
-        )}
-
-        <Link to="/profile/edit" className="nav-link">Profile</Link>
-        
-        <span style={{ color: "var(--text-muted)", fontWeight: "500" }}>
-          Hi, {user?.first_name || "User"}
-        </span>
-
-        <button onClick={toggleDarkMode} style={{ background: "none", border: "none", cursor: "pointer", fontSize: "18px", marginLeft: "5px" }}>
-          <i className={isDark ? "fas fa-sun" : "fas fa-moon"} style={{ color: isDark ? "#fbbf24" : "#64748b" }}></i>
-        </button>
-
-        <button onClick={doLogout} className="btn-primary" style={{ padding: "8px 16px" }}>Logout</button>
-      </div>
-
-      <button className="navbar-hamburger-btn" onClick={() => setMenuOpen(true)} style={{ background: "none", border: "none", fontSize: "24px", cursor: "pointer", color: "var(--primary)", position: "relative" }}>
-        <i className="fas fa-bars"></i>
-        {(indicators.hasNewJobs || indicators.hasUnreadMessages) && <Dot />}
-      </button>
-
-      {menuOpen && <div className="drawer-overlay" onClick={() => setMenuOpen(false)}></div>}
-      <div className={`mobile-drawer ${menuOpen ? 'open' : ''}`}>
-        <button onClick={() => setMenuOpen(false)} style={{ alignSelf: 'flex-end', background: 'none', border: 'none', fontSize: '24px', cursor: 'pointer', color: 'var(--text-muted)' }}>
-          <i className="fas fa-times"></i>
-        </button>
-        <Link to="/" className="drawer-link" onClick={() => setMenuOpen(false)}>Feed</Link>
-        <Link to="/dashboard" className="drawer-link" onClick={() => setMenuOpen(false)}>Dashboard</Link>
-        <Link to="/alumni" className="drawer-link" onClick={() => setMenuOpen(false)}>Alumni Directory</Link>
-        <Link to="/connections" className="drawer-link" onClick={() => setMenuOpen(false)}>Connections</Link>
-        <Link to="/messages" className="drawer-link" onClick={() => { setMenuOpen(false); setIndicators(prev => ({...prev, hasUnreadMessages: false})); }}>Messages {indicators.hasUnreadMessages && "🔴"}</Link>
-        <Link to="/jobs" className="drawer-link" onClick={() => { setMenuOpen(false); setIndicators(prev => ({...prev, hasNewJobs: false})); }}>Jobs {indicators.hasNewJobs && "🔴"}</Link>
-        {user?.role === 'admin' && <Link to="/admin" className="drawer-link" onClick={() => setMenuOpen(false)} style={{ color: '#ef4444', fontWeight: 'bold' }}>Admin Panel</Link>}
-        <Link to="/profile/edit" className="drawer-link" onClick={() => setMenuOpen(false)}>Edit Profile</Link>
-        <button onClick={toggleDarkMode} style={{ background: "none", border: "none", color: "var(--text-muted)", textAlign: "left", padding: "10px 0", fontSize: '18px', cursor: "pointer" }}>{isDark ? "☀️ Light Mode" : "🌙 Dark Mode"}</button>
-        <button onClick={doLogout} className="btn-danger" style={{ marginTop: '20px' }}>Logout</button>
-      </div>
-    </div>
   );
 };
 

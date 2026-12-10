@@ -5,20 +5,100 @@ import axios from "axios";
 import toast, { Toaster } from "react-hot-toast";
 import { useAuth, PageSkeleton } from "../App";
 import { PostItem } from "../components/PostItem";
+import {
+  normalizeApplyUrl,
+  parseReferralPost,
+  formatReferralPost,
+  ensureApplyLinkInContent,
+} from "../utils/referralParser";
 
 const CreatePostModal = ({ onClose, onSuccess }) => {
   const { user } = useAuth();
   const [content, setContent] = useState("");
+  const [directApplyLink, setDirectApplyLink] = useState("");
+  const [showReferralFields, setShowReferralFields] = useState(false);
+  const [referralFields, setReferralFields] = useState({
+    role: "",
+    company: "",
+    location: "",
+    eligibility: "",
+    applyEmail: "",
+  });
   const [submitting, setSubmitting] = useState(false);
+
+  const handleToggleReferral = () => {
+    const nextState = !showReferralFields;
+    setShowReferralFields(nextState);
+    if (nextState && content.trim()) {
+      const parsed = parseReferralPost(content);
+      setReferralFields((prev) => ({
+        role: prev.role || parsed.role,
+        company: prev.company || parsed.company,
+        location: prev.location || parsed.location,
+        eligibility: prev.eligibility || parsed.eligibility,
+        applyEmail: prev.applyEmail || parsed.applyEmail,
+      }));
+      if (!directApplyLink.trim() && parsed.applyUrl) {
+        setDirectApplyLink(parsed.applyUrl);
+      }
+    }
+  };
+
+  const handleFormatReferral = () => {
+    const trimmedLink = directApplyLink.trim();
+    if (trimmedLink && !normalizeApplyUrl(trimmedLink)) {
+      toast.error("Please enter a valid Direct Apply Link (e.g. https://company.com/jobs)");
+      return;
+    }
+
+    const parsed = parseReferralPost(content);
+    const effectiveLink = trimmedLink || parsed.applyUrl;
+    const normalizedLink = normalizeApplyUrl(effectiveLink);
+
+    const formatted = formatReferralPost({
+      role: referralFields.role || parsed.role,
+      company: referralFields.company || parsed.company,
+      location: referralFields.location || parsed.location,
+      eligibility: referralFields.eligibility || parsed.eligibility,
+      applyLink: normalizedLink,
+      applyEmail: referralFields.applyEmail || parsed.applyEmail,
+      notes: parsed.notes || content,
+    });
+
+    setContent(formatted);
+    if (normalizedLink) {
+      setDirectApplyLink(normalizedLink);
+    }
+    setShowReferralFields(true);
+    toast.success("Formatted as referral post!");
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (user?.email === 'alumninetworkplatform@gmail.com') { toast.error("🔒 Please register a full account to post on the feed!"); return; }
-    if (!content.trim()) return;
+
+    const trimmedLink = directApplyLink.trim();
+    if (trimmedLink && !normalizeApplyUrl(trimmedLink)) {
+      toast.error("Please enter a valid Direct Apply Link (e.g. https://company.com/jobs)");
+      return;
+    }
+
+    let finalContent = content;
+    if (!finalContent.trim() && (referralFields.role.trim() || referralFields.company.trim() || trimmedLink)) {
+      finalContent = formatReferralPost({
+        ...referralFields,
+        applyLink: trimmedLink,
+        notes: "",
+      });
+    } else if (trimmedLink) {
+      finalContent = ensureApplyLinkInContent(finalContent, trimmedLink);
+    }
+
+    if (!finalContent.trim()) return;
 
     setSubmitting(true);
     try {
-      await axios.post("/api/posts", { content });
+      await axios.post("/api/posts", { content: finalContent });
       toast.success("Posted successfully!");
       onSuccess();
     } catch (err) {
@@ -27,24 +107,153 @@ const CreatePostModal = ({ onClose, onSuccess }) => {
     }
   };
 
+  const canSubmit =
+    Boolean(content.trim()) ||
+    Boolean(directApplyLink.trim()) ||
+    Boolean(referralFields.role.trim() && referralFields.company.trim());
+
   return (
-    <div style={{ position: "fixed", top: 0, left: 0, right: 0, bottom: 0, background: "rgba(0,0,0,0.6)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 1000, padding: "15px" }}>
-      <div className="card" style={{ maxWidth: 600, width: "100%", padding: "25px", position: "relative", maxHeight: "90vh", display: "flex", flexDirection: "column" }}>
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 20, borderBottom: "1px solid var(--border-color)", paddingBottom: "15px" }}>
-          <h2 style={{ margin: 0, fontSize: "20px" }}>Create a Post</h2>
-          <button onClick={onClose} style={{ background: "none", border: "none", fontSize: "28px", cursor: "pointer", color: "var(--text-muted)", lineHeight: "1" }}>×</button>
+    <div style={{ position: "fixed", top: 0, left: 0, right: 0, bottom: 0, background: "rgba(0,0,0,0.6)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 1000, padding: "14px" }}>
+      <div className="card" style={{ maxWidth: 600, width: "100%", padding: "20px", position: "relative", maxHeight: "90vh", overflowY: "auto", display: "flex", flexDirection: "column" }}>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 16, borderBottom: "1px solid var(--border-color)", paddingBottom: "12px" }}>
+          <h2 style={{ margin: 0, fontSize: "19px" }}>Create a Post</h2>
+          <button onClick={onClose} style={{ background: "none", border: "none", fontSize: "26px", cursor: "pointer", color: "var(--text-muted)", lineHeight: "1", minWidth: 44, minHeight: 44 }}>×</button>
         </div>
-        <div style={{ display: "flex", alignItems: "center", gap: "12px", marginBottom: "20px" }}>
-          <div style={{ width: 45, height: 45, borderRadius: '50%', background: 'var(--primary)', color: 'white', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: "18px", fontWeight: 'bold' }}>{user?.first_name ? user.first_name[0] : "A"}</div>
-          <div>
-            <h4 style={{ margin: 0, fontSize: "16px" }}>{user?.first_name} {user?.last_name}</h4>
-            <p style={{ margin: 0, fontSize: "13px", color: "var(--text-muted)" }}>Posting to ConnectAlumni</p>
+
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "12px", marginBottom: "14px", flexWrap: "wrap" }}>
+          <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
+            <div style={{ width: 42, height: 42, borderRadius: '50%', background: 'var(--primary)', color: 'white', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: "17px", fontWeight: 'bold' }}>{user?.first_name ? user.first_name[0] : "A"}</div>
+            <div>
+              <h4 style={{ margin: 0, fontSize: "15px" }}>{user?.first_name} {user?.last_name}</h4>
+              <p style={{ margin: 0, fontSize: "12px", color: "var(--text-muted)" }}>Posting to ConnectAlumni</p>
+            </div>
           </div>
+
+          <button
+            type="button"
+            className={showReferralFields ? "btn-primary" : "btn-secondary"}
+            onClick={handleToggleReferral}
+            style={{ minHeight: "38px", padding: "6px 12px", fontSize: "13px" }}
+          >
+            <i className="fas fa-briefcase" aria-hidden="true"></i>
+            {showReferralFields ? "Referral Details Open" : "Format as Referral"}
+          </button>
         </div>
+
         <form onSubmit={handleSubmit} style={{ display: "flex", flexDirection: "column", flex: 1 }}>
-          <textarea className="input-box" rows="8" placeholder="What do you want to talk about? Share an update, ask a question, or post a resource link..." value={content} onChange={(e) => setContent(e.target.value)} required style={{ resize: "none", fontSize: "16px", padding: "15px", lineHeight: "1.5", flex: 1, minHeight: "150px" }} autoFocus />
-          <div style={{ display: "flex", justifyContent: "flex-end", marginTop: 15 }}>
-            <button type="submit" className="btn-primary" disabled={submitting || !content.trim()} style={{ padding: "12px 24px", fontSize: "16px", borderRadius: "24px" }}>{submitting ? "Posting..." : "Post"}</button>
+          {showReferralFields && (
+            <div className="referral-composer-box">
+              <div className="referral-composer-grid">
+                <div>
+                  <label htmlFor="ref-role">Role</label>
+                  <input
+                    id="ref-role"
+                    type="text"
+                    className="input-box"
+                    placeholder="e.g., SDE Intern"
+                    value={referralFields.role}
+                    onChange={(e) => setReferralFields({ ...referralFields, role: e.target.value })}
+                    style={{ marginBottom: 8 }}
+                  />
+                </div>
+                <div>
+                  <label htmlFor="ref-company">Company</label>
+                  <input
+                    id="ref-company"
+                    type="text"
+                    className="input-box"
+                    placeholder="e.g., RedRoad"
+                    value={referralFields.company}
+                    onChange={(e) => setReferralFields({ ...referralFields, company: e.target.value })}
+                    style={{ marginBottom: 8 }}
+                  />
+                </div>
+                <div>
+                  <label htmlFor="ref-location">Location</label>
+                  <input
+                    id="ref-location"
+                    type="text"
+                    className="input-box"
+                    placeholder="e.g., Bangalore / Remote"
+                    value={referralFields.location}
+                    onChange={(e) => setReferralFields({ ...referralFields, location: e.target.value })}
+                    style={{ marginBottom: 8 }}
+                  />
+                </div>
+                <div>
+                  <label htmlFor="ref-eligibility">Batch / Eligibility</label>
+                  <input
+                    id="ref-eligibility"
+                    type="text"
+                    className="input-box"
+                    placeholder="e.g., 2025–2026 Batch"
+                    value={referralFields.eligibility}
+                    onChange={(e) => setReferralFields({ ...referralFields, eligibility: e.target.value })}
+                    style={{ marginBottom: 8 }}
+                  />
+                </div>
+              </div>
+              <label htmlFor="ref-email">Fallback Apply Email (Optional)</label>
+              <input
+                id="ref-email"
+                type="email"
+                className="input-box"
+                placeholder="e.g., hr@company.com"
+                value={referralFields.applyEmail}
+                onChange={(e) => setReferralFields({ ...referralFields, applyEmail: e.target.value })}
+                style={{ marginBottom: 10 }}
+              />
+              <button
+                type="button"
+                className="btn-secondary"
+                onClick={handleFormatReferral}
+                style={{ width: "100%", minHeight: "40px", fontSize: "13px" }}
+              >
+                <i className="fas fa-magic" aria-hidden="true"></i> Format Referral Post
+              </button>
+            </div>
+          )}
+
+          <label htmlFor="direct-apply-link">Direct Apply Link (Optional)</label>
+          <input
+            id="direct-apply-link"
+            type="text"
+            className="input-box"
+            placeholder="https://careers.company.com/apply or www.example.com/jobs"
+            value={directApplyLink}
+            onChange={(e) => setDirectApplyLink(e.target.value)}
+            style={{ marginBottom: 10 }}
+          />
+
+          <textarea
+            className="input-box"
+            rows="6"
+            placeholder="What do you want to talk about? Share an update, referral details, or resource link..."
+            value={content}
+            onChange={(e) => setContent(e.target.value)}
+            style={{ resize: "vertical", fontSize: "15px", padding: "14px", lineHeight: "1.5", minHeight: "130px" }}
+            autoFocus
+          />
+
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10, marginTop: 6, flexWrap: "wrap" }}>
+            {!showReferralFields && (
+              <button
+                type="button"
+                className="btn-secondary"
+                onClick={handleFormatReferral}
+                style={{ minHeight: "40px", padding: "8px 14px", fontSize: "13px" }}
+              >
+                <i className="fas fa-magic" aria-hidden="true"></i> Auto-Format Referral
+              </button>
+            )}
+            <button
+              type="submit"
+              className="btn-primary"
+              disabled={submitting || !canSubmit}
+              style={{ marginLeft: "auto", padding: "10px 24px", fontSize: "15px" }}
+            >
+              {submitting ? "Posting..." : "Post"}
+            </button>
           </div>
         </form>
       </div>

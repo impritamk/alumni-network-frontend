@@ -4,6 +4,7 @@ import { useNavigate } from "react-router-dom";
 import axios from "axios";
 import toast from "react-hot-toast";
 import Microlink from '@microlink/react';
+import { parseReferralPost } from "../utils/referralParser";
 
 export const PostItem = ({ post, user, onDelete, isSingleView = false }) => {
   const [currentPost, setCurrentPost] = useState(post);
@@ -24,6 +25,13 @@ export const PostItem = ({ post, user, onDelete, isSingleView = false }) => {
     return (match && match[2].length === 11) ? match[2] : null;
   };
   const ytId = firstUrl ? getYouTubeId(firstUrl) : null;
+  const referral = parseReferralPost(currentPost.content);
+
+  const handleCopyText = (text, label) => {
+    if (!text) return;
+    navigator.clipboard.writeText(text);
+    toast.success(label);
+  };
 
   const handleLike = async () => { 
     if (isLiking) return; 
@@ -119,13 +127,95 @@ export const PostItem = ({ post, user, onDelete, isSingleView = false }) => {
         )}
       </div>
       
-      <p style={{ margin: "15px 0", whiteSpace: "pre-wrap", lineHeight: 1.5 }}>{currentPost.content}</p>
-      
+      {referral.isReferral ? (
+        <div className="referral-card-box">
+          <div className="referral-card-top">
+            <span className="badge-hiring">
+              <i className="fas fa-briefcase" aria-hidden="true"></i> Hiring / Referral
+            </span>
+            {referral.eligibility && (
+              <span className="job-tag job-tag-blue">{referral.eligibility}</span>
+            )}
+            {referral.location && (
+              <span className="job-tag job-tag-purple">
+                <i className="fas fa-map-marker-alt" aria-hidden="true"></i> {referral.location}
+              </span>
+            )}
+          </div>
+
+          {(referral.role || referral.company) && (
+            <h3 className="referral-card-title">
+              {[referral.role, referral.company].filter(Boolean).join(" • ")}
+            </h3>
+          )}
+
+          {referral.notes && (
+            <p className="referral-card-notes">{referral.notes}</p>
+          )}
+
+          {(referral.applyUrl || referral.applyEmail) && (
+            <div className="referral-card-actions" onClick={(e) => e.stopPropagation()}>
+              {referral.applyUrl ? (
+                <>
+                  <a
+                    href={referral.applyUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="btn-primary referral-apply-btn"
+                  >
+                    Apply Now <i className="fas fa-external-link-alt" aria-hidden="true"></i>
+                  </a>
+                  <button
+                    type="button"
+                    className="btn-secondary referral-copy-btn"
+                    onClick={() => handleCopyText(referral.applyUrl, "Apply link copied!")}
+                  >
+                    <i className="far fa-copy" aria-hidden="true"></i> Copy Link
+                  </button>
+                </>
+              ) : (
+                <>
+                  <a
+                    href={`mailto:${referral.applyEmail}`}
+                    className="btn-primary referral-apply-btn"
+                  >
+                    <i className="fas fa-envelope" aria-hidden="true"></i> Apply via Email
+                  </a>
+                  <button
+                    type="button"
+                    className="btn-secondary referral-copy-btn"
+                    onClick={() => handleCopyText(referral.applyEmail, "Email copied!")}
+                  >
+                    <i className="far fa-copy" aria-hidden="true"></i> Copy Email
+                  </button>
+                </>
+              )}
+            </div>
+          )}
+
+          {referral.applyUrl && referral.applyEmail && (
+            <div className="referral-email-fallback" onClick={(e) => e.stopPropagation()}>
+              <span>Or email: </span>
+              <a href={`mailto:${referral.applyEmail}`}>{referral.applyEmail}</a>
+              <button
+                type="button"
+                className="referral-inline-copy"
+                onClick={() => handleCopyText(referral.applyEmail, "Email copied!")}
+              >
+                Copy
+              </button>
+            </div>
+          )}
+        </div>
+      ) : (
+        <p style={{ margin: "15px 0", whiteSpace: "pre-wrap", lineHeight: 1.5 }}>{currentPost.content}</p>
+      )}
+
       {firstUrl && ytId ? (
         <div onClick={(e) => e.stopPropagation()} style={{ marginBottom: "15px", borderRadius: "8px", overflow: "hidden", position: "relative", paddingTop: "56.25%", border: "1px solid var(--border-color)" }}>
           <iframe style={{ position: "absolute", top: 0, left: 0, width: "100%", height: "100%", border: "none" }} src={`https://www.youtube.com/embed/${ytId}`} title="YouTube video player" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowFullScreen></iframe>
         </div>
-      ) : firstUrl ? (
+      ) : firstUrl && !(referral.isReferral && referral.applyUrl) ? (
         <div onClick={(e) => e.stopPropagation()} style={{ marginBottom: "15px", overflow: "hidden", borderRadius: "8px", border: "1px solid var(--border-color)" }}>
           <Microlink url={firstUrl} style={{ width: '100%', border: 'none', borderRadius: '8px' }} size="large" />
         </div>
