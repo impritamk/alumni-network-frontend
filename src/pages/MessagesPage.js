@@ -2,27 +2,20 @@
 import React, { useState, useEffect, useCallback, useRef } from "react";
 import { useSearchParams } from "react-router-dom";
 import axios from "axios";
-import toast from "react-hot-toast";
+import toast, { Toaster } from "react-hot-toast";
 import { io } from "socket.io-client";
-import { useAuth } from "../App";
-import { Avatar, IconArrowLeft, IconSend, IconSparkles, IconTrash } from "../components/Icons";
-import { draftIcebreakerMessage } from "../utils/connectAi";
+import { useAuth } from "../App"; 
 
 const API_URL = process.env.REACT_APP_API_URL || "http://localhost:5000";
 
-const MessageInput = ({ activeRoom, chatPartner, user, socketRef, onMessageSent, initialDraft = "" }) => {
-  const [newMessage, setNewMessage] = useState(initialDraft);
-  const [draftingAI, setDraftingAI] = useState(false);
+const MessageInput = ({ activeRoom, user, socketRef, onMessageSent }) => {
+  const [newMessage, setNewMessage] = useState("");
   const typingTimeoutRef = useRef(null);
-
-  useEffect(() => {
-    if (initialDraft) setNewMessage(initialDraft);
-  }, [initialDraft]);
 
   const handleTyping = (e) => {
     setNewMessage(e.target.value);
 
-    if (activeRoom && user?.email !== "alumninetworkplatform@gmail.com" && socketRef.current) {
+    if (activeRoom && user?.email !== 'alumninetworkplatform@gmail.com' && socketRef.current) {
       socketRef.current.emit("typing", activeRoom.id);
 
       if (typingTimeoutRef.current) clearTimeout(typingTimeoutRef.current);
@@ -33,125 +26,65 @@ const MessageInput = ({ activeRoom, chatPartner, user, socketRef, onMessageSent,
     }
   };
 
-  const handleIcebreaker = async () => {
-    if (!chatPartner) return;
-    setDraftingAI(true);
-    try {
-      let enrichedPartner = chatPartner;
-      try {
-        const res = await axios.get(`/api/users/${chatPartner.id}`);
-        if (res.data?.user) enrichedPartner = res.data.user;
-      } catch {}
-      const msg = await draftIcebreakerMessage(enrichedPartner, user);
-      setNewMessage(msg);
-      toast.success("AI Icebreaker drafted into input!");
-    } finally {
-      setDraftingAI(false);
-    }
-  };
-
-  const sendMessage = async (e) => {
-    e.preventDefault();
-    if (!newMessage.trim() || !activeRoom) return;
-
-    if (user?.email === "alumninetworkplatform@gmail.com") {
+  const sendMessage = async (e) => { 
+    e.preventDefault(); 
+    if (!newMessage.trim() || !activeRoom) return; 
+    
+    if (user?.email === 'alumninetworkplatform@gmail.com') {
       toast.error("🔒 Guest accounts cannot send messages.");
-      setNewMessage("");
+      setNewMessage(""); 
       return;
     }
-
-    try {
-      const res = await axios.post(`/api/messages/${activeRoom.id}`, { message: newMessage });
-      onMessageSent(res.data.message);
-      setNewMessage("");
-    } catch (err) {
-      toast.error("Failed to send message");
-    }
+    
+    try { 
+      const res = await axios.post(`/api/messages/${activeRoom.id}`, { message: newMessage }); 
+      onMessageSent(res.data.message); 
+      setNewMessage(""); 
+    } catch (err) { toast.error("Failed to send message"); } 
   };
 
   return (
-    <form
-      onSubmit={sendMessage}
-      style={{
-        display: "flex",
-        gap: 8,
-        padding: "12px 14px",
-        background: "var(--card-bg)",
-        borderTop: "1px solid var(--border-color)",
-        alignItems: "center",
-      }}
-    >
-      <button
-        type="button"
-        onClick={handleIcebreaker}
-        disabled={draftingAI}
-        className="btn-ai"
-        title="Draft an AI Icebreaker using recipient profile"
-        style={{ padding: "8px 10px", flexShrink: 0 }}
-      >
-        <IconSparkles size={14} />
-        <span>{draftingAI ? "Drafting..." : "AI Icebreaker"}</span>
-      </button>
-      <input
-        type="text"
-        className="input-box"
-        value={newMessage}
-        onChange={handleTyping}
-        placeholder="Type a message..."
-        style={{ flex: 1, margin: 0 }}
-      />
-      <button type="submit" className="btn-primary" disabled={!newMessage.trim()} style={{ padding: "9px 14px" }}>
-        <IconSend size={15} />
-      </button>
+    <form onSubmit={sendMessage} style={{ display: "flex", padding: "15px", background: "var(--bg-color)", borderTop: "1px solid var(--border-color)" }}>
+      <input type="text" className="input-box" value={newMessage} onChange={handleTyping} placeholder="Type a message..." style={{ flex: 1, borderRadius: "24px", marginBottom: 0 }} />
+      <button type="submit" className="btn-primary" style={{ borderRadius: "50%", width: "45px", height: "45px", marginLeft: "10px", padding: 0, display: "flex", alignItems: "center", justifyContent: "center" }}><i className="fas fa-paper-plane"></i></button>
     </form>
   );
 };
 
 const MessagesPage = () => {
-  const { user } = useAuth();
-  const [isTyping, setIsTyping] = useState(false);
-  const socketRef = useRef(null);
-  const bottomRef = useRef(null);
-
-  const [messages, setMessages] = useState([]);
-  const [activeRoom, setActiveRoom] = useState(null);
-  const [chatPartner, setChatPartner] = useState(null);
-  const [inbox, setInbox] = useState([]);
-  const [searchParams] = useSearchParams();
+  const { user } = useAuth(); 
+  const [isTyping, setIsTyping] = useState(false); 
+  const socketRef = useRef(null); 
+  
+  const [messages, setMessages] = useState([]); 
+  const [activeRoom, setActiveRoom] = useState(null); 
+  const [chatPartner, setChatPartner] = useState(null); 
+  const [inbox, setInbox] = useState([]); 
+  const [searchParams] = useSearchParams(); 
   const targetUserId = searchParams.get("userId");
-  const initialDraft = searchParams.get("draft") || "";
 
-  const loadInbox = useCallback(async () => {
-    try {
-      const res = await axios.get("/api/inbox");
-      setInbox(res.data.rooms || []);
-    } catch (err) {
-      console.error("Failed to load inbox");
-    }
+  const loadInbox = useCallback(async () => { 
+    try { 
+      const res = await axios.get("/api/inbox"); 
+      setInbox(res.data.rooms || []); 
+    } catch (err) { console.error("Failed to load inbox"); } 
   }, []);
 
-  const fetchMessages = useCallback(async (roomId) => {
-    try {
-      const res = await axios.get(`/api/messages/${roomId}`);
-      setMessages(res.data.messages || []);
-    } catch (err) {
-      console.error(err);
-    }
+  const fetchMessages = useCallback(async (roomId) => { 
+    try { 
+      const res = await axios.get(`/api/messages/${roomId}`); 
+      setMessages(res.data.messages || []); 
+    } catch (err) { console.error(err); } 
   }, []);
 
-  const startChat = useCallback(
-    async (otherUserId) => {
-      try {
-        const roomRes = await axios.post(`/api/messages/room/${otherUserId}`);
-        setActiveRoom(roomRes.data.room);
-        setChatPartner(roomRes.data.otherUser);
-        fetchMessages(roomRes.data.room.id);
-      } catch (err) {
-        toast.error("Failed to start chat");
-      }
-    },
-    [fetchMessages]
-  );
+  const startChat = useCallback(async (otherUserId) => { 
+    try { 
+      const roomRes = await axios.post(`/api/messages/room/${otherUserId}`); 
+      setActiveRoom(roomRes.data.room); 
+      setChatPartner(roomRes.data.otherUser); 
+      fetchMessages(roomRes.data.room.id); 
+    } catch (err) { toast.error("Failed to start chat"); } 
+  }, [fetchMessages]);
 
   useEffect(() => {
     if (activeRoom) {
@@ -174,9 +107,9 @@ const MessagesPage = () => {
 
       socket.on("messagesRead", ({ readerId }) => {
         if (readerId !== user.id) {
-          setMessages((prev) =>
-            prev.map((msg) => (msg.sender_id === user.id ? { ...msg, read_status: "read" } : msg))
-          );
+          setMessages(prev => prev.map(msg => 
+            msg.sender_id === user.id ? { ...msg, read_status: 'read' } : msg
+          ));
         }
       });
 
@@ -187,185 +120,105 @@ const MessagesPage = () => {
     }
   }, [activeRoom, user.id]);
 
-  useEffect(() => {
-    loadInbox();
-    if (targetUserId) {
-      startChat(targetUserId);
-    }
+  useEffect(() => { 
+    if (targetUserId) { startChat(targetUserId); } else { loadInbox(); } 
   }, [targetUserId, startChat, loadInbox]);
 
-  useEffect(() => {
-    bottomRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [messages.length, isTyping]);
-
   const deleteChat = async () => {
-    if (window.confirm("Are you sure you want to permanently delete this entire chat history?")) {
+    if(window.confirm("Are you sure you want to permanently delete this entire chat history?")) {
       try {
         await axios.delete(`/api/messages/room/${activeRoom.id}`);
         setActiveRoom(null);
         setChatPartner(null);
         loadInbox();
         toast.success("Chat deleted");
-      } catch (err) {
-        toast.error("Failed to delete chat");
-      }
+      } catch(err) { toast.error("Failed to delete chat"); }
     }
   };
 
   const handleNewMessageSent = (newMsg) => {
-    setMessages((prev) => [...prev, newMsg]);
+    setMessages(prev => [...prev, newMsg]);
   };
 
   return (
-    <div>
-      <div style={{ marginBottom: 12 }}>
-        <h1 style={{ margin: 0, fontSize: 21, fontWeight: 800 }}>Messages Inbox</h1>
-        <p style={{ margin: "2px 0 0", fontSize: 12.5, color: "var(--text-muted)" }}>
-          Real-time messaging with AI Icebreaker drafting
-        </p>
-      </div>
+    <div className="page-container"><Toaster />
+      <div className="card" style={{ display: "flex", flexDirection: "column", height: "70vh", padding: 0, overflow: "hidden" }}>
+        
+        <div style={{ padding: "15px 20px", background: "var(--bg-color)", borderBottom: "1px solid var(--border-color)", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 15 }}>
+            {activeRoom && <button onClick={() => { setActiveRoom(null); setChatPartner(null); loadInbox(); }} style={{ background: "none", border: "none", color: "var(--primary)", cursor: "pointer", fontSize: "14px", fontWeight: "bold" }}><i className="fas fa-arrow-left"></i> Back</button>}
+            <h2 style={{ margin: 0, fontSize: "18px" }}>{chatPartner ? `Chat with ${chatPartner.first_name} ${chatPartner.last_name}` : "Messages Inbox"}</h2>
+          </div>
+          
+          {activeRoom && (
+            <button onClick={deleteChat} className="btn-danger" style={{ padding: "6px 12px", fontSize: "13px" }}>
+              <i className="fas fa-trash"></i> Delete Chat
+            </button>
+          )}
+        </div>
 
-      <div className="messages-shell">
-        {/* LEFT INBOX LIST */}
-        <div
-          className={`messages-sidebar ${activeRoom ? "hidden-mobile" : ""}`}
-          style={{
-            borderRight: "1px solid var(--border-color)",
-            display: "flex",
-            flexDirection: "column",
-            background: "var(--card-bg)",
-            overflowY: "auto",
-            padding: 10,
-          }}
-        >
-          {inbox.length === 0 ? (
-            <div style={{ margin: "auto", textAlign: "center", color: "var(--text-muted)", fontSize: 13, padding: 20 }}>
-              Your inbox is empty. Visit the Alumni Directory to start a conversation!
-            </div>
-          ) : (
-            inbox.map((item) => {
-              if (!item.otherUser) return null;
-              const isSelected = chatPartner && String(chatPartner.id) === String(item.otherUser.id);
-              return (
-                <button
-                  key={item.room.id}
-                  onClick={() => startChat(item.otherUser.id)}
-                  style={{
-                    width: "100%",
-                    textAlign: "left",
-                    border: "1px solid",
-                    borderColor: isSelected ? "var(--primary-border)" : "transparent",
-                    background: isSelected ? "var(--primary-soft)" : "transparent",
-                    borderRadius: 10,
-                    padding: 10,
-                    marginBottom: 4,
-                    display: "flex",
-                    alignItems: "center",
-                    gap: 10,
-                    cursor: "pointer",
-                  }}
-                >
-                  <Avatar firstName={item.otherUser.first_name} lastName={item.otherUser.last_name} size={38} seed={item.otherUser.id} />
-                  <div style={{ minWidth: 0, flex: 1 }}>
-                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                      <strong style={{ fontSize: 13.5, color: "var(--text-main)" }}>
-                        {item.otherUser.first_name} {item.otherUser.last_name}
-                      </strong>
-                      {item.hasUnread && (
-                        <span style={{ width: 8, height: 8, background: "var(--danger)", borderRadius: "50%" }} />
-                      )}
-                    </div>
-                    <div style={{ fontSize: 12, color: item.hasUnread ? "var(--danger)" : "var(--text-muted)", fontWeight: item.hasUnread ? 600 : 400 }}>
-                      {item.hasUnread ? "New message" : "Open conversation"}
-                    </div>
+        <div style={{ flex: 1, padding: "20px", overflowY: "auto", display: "flex", flexDirection: "column", gap: "10px", background: "var(--card-bg)" }}>
+          {!activeRoom ? (
+            inbox.length === 0 ? ( <div style={{ margin: "auto", color: "var(--text-muted)", textAlign: "center" }}><i className="fas fa-inbox fa-3x" style={{ marginBottom: 10 }}></i><p>Your inbox is empty.</p></div> ) : (
+              <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
+                {inbox.map((item) => (
+                  <div key={item.room.id} onClick={() => startChat(item.otherUser.id)} style={{ display: "flex", alignItems: "center", gap: "15px", padding: "15px", border: "1px solid var(--border-color)", borderRadius: "12px", cursor: "pointer" }}>
+                    <div style={{ width: 45, height: 45, background: "var(--primary)", color: "white", borderRadius: "50%", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "18px", fontWeight: "bold" }}>{item.otherUser.first_name[0]}</div>
+                    <div>
+                       <h4 style={{ margin: 0, display: "flex", alignItems: "center", gap: "8px" }}>{item.otherUser.first_name} {item.otherUser.last_name}{item.hasUnread && <span style={{ width: "8px", height: "8px", background: "#ef4444", borderRadius: "50%", display: "inline-block" }}></span>}</h4>
+                       <p style={{ margin: 0, fontSize: "13px", color: item.hasUnread ? "#ef4444" : "var(--text-muted)", fontWeight: item.hasUnread ? "bold" : "normal" }}>{item.hasUnread ? "New message!" : "Click to open chat"}</p>
+                     </div>
                   </div>
-                </button>
+                ))}
+              </div>
+            )
+          ) : messages.length === 0 ? ( <div style={{ margin: "auto", color: "var(--text-muted)", textAlign: "center" }}><i className="fas fa-comments fa-3x" style={{ marginBottom: 10 }}></i><p>No messages yet. Say hi! 👋</p></div> ) : (
+            messages.map((msg) => {
+              const isMe = msg.sender_id === user.id;
+              return (
+                <div key={msg.id} className={isMe ? 'message-bubble message-mine' : 'message-bubble message-theirs'}>
+                  <div>{msg.message}</div>
+                  
+                  <div style={{ 
+                    fontSize: "10px", opacity: 0.8, marginTop: "5px", display: "flex", 
+                    justifyContent: isMe ? "flex-end" : "flex-start", alignItems: "center", gap: "6px" 
+                  }}>
+                    {new Date(msg.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                    
+                    {isMe && (
+                      <span style={{ fontSize: "11px", color: msg.read_status === 'read' ? "#3b82f6" : "inherit" }}>
+                        {msg.read_status === 'read' ? (
+                          <i className="fas fa-check-double"></i>
+                        ) : msg.read_status === 'delivered' ? (
+                          <i className="fas fa-check-double"></i>
+                        ) : (
+                          <i className="fas fa-check"></i>
+                        )}
+                      </span>
+                    )}
+                  </div>
+                </div>
               );
             })
           )}
         </div>
 
-        {/* RIGHT THREAD */}
-        <div
-          className={`messages-thread ${!activeRoom ? "hidden-mobile" : ""}`}
-          style={{ display: "flex", flexDirection: "column", minHeight: 0, background: "var(--card-bg)" }}
-        >
-          {activeRoom && chatPartner ? (
-            <>
-              <div
-                style={{
-                  padding: "12px 16px",
-                  borderBottom: "1px solid var(--border-color)",
-                  display: "flex",
-                  justifyContent: "space-between",
-                  alignItems: "center",
-                }}
-              >
-                <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-                  <button
-                    onClick={() => {
-                      setActiveRoom(null);
-                      setChatPartner(null);
-                      loadInbox();
-                    }}
-                    className="btn-ghost"
-                    style={{ padding: 4 }}
-                  >
-                    <IconArrowLeft size={16} />
-                  </button>
-                  <Avatar firstName={chatPartner.first_name} lastName={chatPartner.last_name} size={34} seed={chatPartner.id} />
-                  <strong style={{ fontSize: 14.5 }}>
-                    {chatPartner.first_name} {chatPartner.last_name}
-                  </strong>
-                </div>
-
-                <button onClick={deleteChat} className="btn-danger" style={{ padding: "6px 10px", fontSize: 12 }}>
-                  <IconTrash size={13} /> Delete Chat
-                </button>
+        {activeRoom && (
+          <>
+            {isTyping && chatPartner && (
+              <div style={{ padding: "0 20px 10px", fontSize: "12px", color: "var(--text-muted)", fontStyle: "italic" }}>
+                {chatPartner.first_name} is typing...
               </div>
-
-              <div style={{ flex: 1, padding: 16, overflowY: "auto", display: "flex", flexDirection: "column", gap: 10 }}>
-                {messages.length === 0 ? (
-                  <div style={{ margin: "auto", color: "var(--text-muted)", textAlign: "center", fontSize: 13.5 }}>
-                    No messages yet. Click <strong>AI Icebreaker</strong> below or say hi!
-                  </div>
-                ) : (
-                  messages.map((msg) => {
-                    const isMe = msg.sender_id === user.id;
-                    return (
-                      <div key={msg.id} className={isMe ? "message-bubble message-mine" : "message-bubble message-theirs"}>
-                        <div style={{ whiteSpace: "pre-wrap" }}>{msg.message}</div>
-                        <div style={{ fontSize: 10, opacity: 0.78, marginTop: 4, textAlign: isMe ? "right" : "left" }}>
-                          {new Date(msg.created_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
-                          {isMe && (msg.read_status === "read" ? " • Read" : " • Sent")}
-                        </div>
-                      </div>
-                    );
-                  })
-                )}
-                {isTyping && (
-                  <div style={{ fontSize: 12, color: "var(--text-muted)", fontStyle: "italic" }}>
-                    {chatPartner.first_name} is typing...
-                  </div>
-                )}
-                <div ref={bottomRef} />
-              </div>
-
-              <MessageInput
-                activeRoom={activeRoom}
-                chatPartner={chatPartner}
-                user={user}
-                socketRef={socketRef}
-                onMessageSent={handleNewMessageSent}
-                initialDraft={initialDraft}
-              />
-            </>
-          ) : (
-            <div style={{ margin: "auto", textAlign: "center", color: "var(--text-muted)", padding: 24, fontSize: 14 }}>
-              Select a conversation from the left panel to read or reply.
-            </div>
-          )}
-        </div>
+            )}
+            
+            <MessageInput 
+              activeRoom={activeRoom} 
+              user={user} 
+              socketRef={socketRef} 
+              onMessageSent={handleNewMessageSent} 
+            />
+          </>
+        )}
       </div>
     </div>
   );

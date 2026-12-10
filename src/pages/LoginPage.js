@@ -1,30 +1,30 @@
 // src/pages/LoginPage.js
 import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import toast from "react-hot-toast";
-import { useAuth } from "../App";
+import toast, { Toaster } from "react-hot-toast";
+import { useAuth } from "../App"; // Imports your auth logic from App.js
 
 const LoginPage = () => {
-  const { login } = useAuth();
+  const { login } = useAuth(); 
   const navigate = useNavigate();
-
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [isLoading, setIsLoading] = useState(false);
+  
+  const [email, setEmail] = useState(""); 
+  const [password, setPassword] = useState(""); 
+  const [isLoading, setIsLoading] = useState(false); 
   const [isGuestLoading, setIsGuestLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
 
-  const submit = async (e) => {
-    e.preventDefault();
-    setIsLoading(true);
-    try {
-      await login(email, password);
-      toast.success("Login successful!");
+  const submit = async (e) => { 
+    e.preventDefault(); 
+    setIsLoading(true); 
+    try { 
+      await login(email, password); 
+      toast.success("Login successful!"); 
       navigate("/");
-    } catch (err) {
-      toast.error(err.response?.data?.message || "Login failed");
-      setIsLoading(false);
-    }
+    } catch (err) { 
+      toast.error(err.response?.data?.message || "Login failed"); 
+      setIsLoading(false); 
+    } 
   };
 
   const handleGuestLogin = async (e) => {
@@ -33,75 +33,74 @@ const LoginPage = () => {
     try {
       await login("alumninetworkplatform@gmail.com", "Guest123!");
       toast.success("Welcome, Guest!");
-      navigate("/");
+      navigate("/"); 
     } catch (err) {
       toast.error("Guest login failed.");
-      setIsGuestLoading(false);
+      setIsGuestLoading(false); 
     }
   };
 
   return (
-    <div style={{ minHeight: "100vh", display: "flex", alignItems: "center", justifyContent: "center", padding: 16 }}>
-      <div className="card" style={{ maxWidth: 420, width: "100%", padding: 28 }}>
-        <div style={{ textAlign: "center", marginBottom: 20 }}>
-          <Link to="/" style={{ display: "inline-flex", alignItems: "center", gap: 8, color: "var(--text-main)", fontWeight: 800, fontSize: 18 }}>
-            <img src="/logo-connectalumni.svg" alt="Logo" style={{ width: 30, height: 30 }} />
-            <span className="font-display">Connect<span style={{ color: "var(--primary)" }}>Alumni</span></span>
-          </Link>
-          <h2 style={{ margin: "12px 0 4px", fontSize: 21 }}>Login</h2>
-          <p style={{ margin: 0, fontSize: 13, color: "var(--text-muted)" }}>Sign in to your alumni network</p>
-        </div>
-
+    <div className="page-container" style={{ maxWidth: 450 }}>
+      <Toaster />
+      <div className="card" style={{ marginTop: 60 }}>
+        <h2 className="heading" style={{ textAlign: "center" }}>Login</h2>
         <form onSubmit={submit}>
-          <label style={{ fontSize: 12, fontWeight: 600 }}>Email</label>
-          <input
-            className="input-box"
-            type="email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            required
-            disabled={isLoading || isGuestLoading}
+          <label>Email</label>
+          <input 
+            className="input-box" 
+            type="email" 
+            value={email} 
+            onChange={(e) => setEmail(e.target.value)} 
+            required 
+            disabled={isLoading || isGuestLoading} 
           />
-
-          <label style={{ fontSize: 12, fontWeight: 600 }}>Password</label>
-          <div style={{ position: "relative" }}>
-            <input
-              className="input-box"
-              type={showPassword ? "text" : "password"}
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              required
-              disabled={isLoading || isGuestLoading}
-              style={{ paddingRight: 60 }}
+          
+          <label>Password</label>
+          <div style={{ position: 'relative' }}>
+            <input 
+              className="input-box" 
+              type={showPassword ? "text" : "password"} 
+              value={password} 
+              onChange={(e) => setPassword(e.target.value)} 
+              required 
+              disabled={isLoading || isGuestLoading} 
+              style={{ paddingRight: '40px' }} 
             />
-            <button
-              type="button"
-              onClick={() => setShowPassword(!showPassword)}
-              className="btn-ghost"
-              style={{ position: "absolute", right: 6, top: 10, padding: "4px 8px", fontSize: 12 }}
+            <button 
+              type="button" 
+              onClick={() => setShowPassword(!showPassword)} 
+              style={{ position: 'absolute', right: '12px', top: '12px', background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-muted)' }}
             >
-              {showPassword ? "Hide" : "Show"}
+              <i className={showPassword ? "fas fa-eye-slash" : "fas fa-eye"}></i>
             </button>
           </div>
-
-          <button className="btn-primary" style={{ width: "100%", marginTop: 4 }} disabled={isLoading || isGuestLoading}>
+          
+          <button 
+            className="btn-primary" 
+            style={{ width: "100%", marginTop: "10px" }} 
+            disabled={isLoading || isGuestLoading}
+          >
             {isLoading ? "Logging in..." : "Login"}
           </button>
-
-          <button
-            type="button"
-            className="btn-secondary"
-            style={{ width: "100%", marginTop: 10 }}
+          
+          {/* --- GUEST LOGIN BUTTON --- */}
+          <button 
+            type="button" 
+            className="btn-secondary" 
+            style={{ width: "100%", marginTop: "10px" }} 
             disabled={isLoading || isGuestLoading}
             onClick={handleGuestLogin}
           >
-            {isGuestLoading ? "Logging in..." : "Login as Guest"}
+            {isGuestLoading ? (
+              <><i className="fas fa-spinner fa-spin" style={{ marginRight: "8px" }}></i> Logging in...</>
+            ) : (
+              <><i className="fas fa-user-secret" style={{ marginRight: "8px" }}></i> Login as Guest</>
+            )}
           </button>
         </form>
-
-        <p style={{ textAlign: "center", marginTop: 16, fontSize: 13, color: "var(--text-muted)" }}>
-          Don't have an account? <Link to="/register" style={{ fontWeight: 600 }}>Register</Link> {" | "}
-          <Link to="/forgot-password" style={{ fontWeight: 600 }}>Forgot Password?</Link>
+        <p style={{ textAlign: "center", marginTop: 15, color: "var(--text-muted)" }}>
+          Don't have an account? <Link to="/register" className="text-blue">Register</Link> {" | "} <Link to="/forgot-password" className="text-blue">Forgot Password?</Link>
         </p>
       </div>
     </div>
