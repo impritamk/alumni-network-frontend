@@ -2,7 +2,7 @@
 import React, { useState, useEffect } from "react";
 import { Navigate } from "react-router-dom";
 import axios from "axios";
-import toast, { Toaster } from "react-hot-toast";
+import toast from "react-hot-toast";
 import { useAuth, PageSkeleton } from "../App"; 
 
 const EMAIL_TEMPLATES = [
@@ -120,8 +120,7 @@ const AdminPanel = () => {
   if (user?.role !== 'admin') return <Navigate to="/" replace />;
   
   return (
-    <div className="page-container" style={{ maxWidth: 900 }}>
-      <Toaster />
+    <div style={{ maxWidth: 920, margin: "0 auto" }}>
       <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 20 }}>
         <i className="fas fa-shield-alt" style={{ fontSize: "28px", color: "#dc2626" }}></i>
         <h1 style={{ margin: 0 }}>Admin Panel</h1>
