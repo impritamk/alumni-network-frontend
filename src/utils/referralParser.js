@@ -142,7 +142,7 @@ export const parseReferralPost = (content) => {
       continue;
     }
 
-    const fieldMatch = trimmed.match(/^([A-Za-z /\-]+?)\s*:\s*(.+)$/);
+    const fieldMatch = trimmed.match(/^([A-Za-z /-]+?)\s*:\s*(.+)$/);
     if (fieldMatch) {
       const key = fieldMatch[1].trim().toLowerCase();
       const val = fieldMatch[2].trim();
