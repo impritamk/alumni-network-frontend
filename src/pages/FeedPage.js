@@ -17,6 +17,8 @@ const CreatePostModal = ({ onClose, onSuccess }) => {
   const [content, setContent] = useState("");
   const [directApplyLink, setDirectApplyLink] = useState("");
   const [showReferralFields, setShowReferralFields] = useState(false);
+  const [alsoListOnJobs, setAlsoListOnJobs] = useState(false);
+  const [jobsCheckboxTouched, setJobsCheckboxTouched] = useState(false);
   const [referralFields, setReferralFields] = useState({
     role: "",
     company: "",
@@ -29,17 +31,22 @@ const CreatePostModal = ({ onClose, onSuccess }) => {
   const handleToggleReferral = () => {
     const nextState = !showReferralFields;
     setShowReferralFields(nextState);
-    if (nextState && content.trim()) {
-      const parsed = parseReferralPost(content);
-      setReferralFields((prev) => ({
-        role: prev.role || parsed.role,
-        company: prev.company || parsed.company,
-        location: prev.location || parsed.location,
-        eligibility: prev.eligibility || parsed.eligibility,
-        applyEmail: prev.applyEmail || parsed.applyEmail,
-      }));
-      if (!directApplyLink.trim() && parsed.applyUrl) {
-        setDirectApplyLink(parsed.applyUrl);
+    if (nextState) {
+      if (!jobsCheckboxTouched) {
+        setAlsoListOnJobs(true);
+      }
+      if (content.trim()) {
+        const parsed = parseReferralPost(content);
+        setReferralFields((prev) => ({
+          role: prev.role || parsed.role,
+          company: prev.company || parsed.company,
+          location: prev.location || parsed.location,
+          eligibility: prev.eligibility || parsed.eligibility,
+          applyEmail: prev.applyEmail || parsed.applyEmail,
+        }));
+        if (!directApplyLink.trim() && parsed.applyUrl) {
+          setDirectApplyLink(parsed.applyUrl);
+        }
       }
     }
   };
@@ -70,6 +77,9 @@ const CreatePostModal = ({ onClose, onSuccess }) => {
       setDirectApplyLink(normalizedLink);
     }
     setShowReferralFields(true);
+    if (!jobsCheckboxTouched) {
+      setAlsoListOnJobs(true);
+    }
     toast.success("Formatted as referral post!");
   };
 
@@ -99,7 +109,47 @@ const CreatePostModal = ({ onClose, onSuccess }) => {
     setSubmitting(true);
     try {
       await axios.post("/api/posts", { content: finalContent });
-      toast.success("Posted successfully!");
+
+      let listedOnJobs = false;
+      const parsed = parseReferralPost(finalContent);
+      if (parsed.isReferral && alsoListOnJobs) {
+        const descriptionText = parsed.notes || finalContent;
+        const jobPayload = {
+          title: parsed.role || "Job / Referral Opening",
+          company: parsed.company || "Alumni Referral",
+          description: descriptionText,
+          requirements: "",
+          location: parsed.location || "Not specified",
+          salaryRange: "",
+          jobType: "Full-time",
+          experienceLevel: parsed.eligibility || "",
+          applyLink: parsed.applyUrl || parsed.applyEmail || "",
+        };
+
+        try {
+          await axios.post("/api/jobs", jobPayload);
+          listedOnJobs = true;
+        } catch (jobErr) {
+          if (!parsed.applyUrl && parsed.applyEmail && jobErr.response?.status === 400) {
+            try {
+              await axios.post("/api/jobs", {
+                ...jobPayload,
+                applyLink: "",
+                description: descriptionText.includes(parsed.applyEmail)
+                  ? descriptionText
+                  : `${descriptionText}\n\nApply Email: ${parsed.applyEmail}`,
+              });
+              listedOnJobs = true;
+            } catch (retryErr) {
+              console.error("Failed to list referral on Jobs Board", retryErr);
+            }
+          } else {
+            console.error("Failed to list referral on Jobs Board", jobErr);
+          }
+        }
+      }
+
+      toast.success(listedOnJobs ? "Posted to Feed & Jobs Board!" : "Posted successfully!");
       onSuccess();
     } catch (err) {
       toast.error("Failed to post");
@@ -221,7 +271,13 @@ const CreatePostModal = ({ onClose, onSuccess }) => {
             className="input-box"
             placeholder="https://careers.company.com/apply or www.example.com/jobs"
             value={directApplyLink}
-            onChange={(e) => setDirectApplyLink(e.target.value)}
+            onChange={(e) => {
+              const nextValue = e.target.value;
+              if (!directApplyLink.trim() && nextValue.trim() && !jobsCheckboxTouched) {
+                setAlsoListOnJobs(true);
+              }
+              setDirectApplyLink(nextValue);
+            }}
             style={{ marginBottom: 10 }}
           />
 
@@ -234,6 +290,19 @@ const CreatePostModal = ({ onClose, onSuccess }) => {
             style={{ resize: "vertical", fontSize: "15px", padding: "14px", lineHeight: "1.5", minHeight: "130px" }}
             autoFocus
           />
+
+          <label className="job-share-checkbox" style={{ marginBottom: 10 }}>
+            <input
+              type="checkbox"
+              checked={alsoListOnJobs}
+              onChange={(e) => {
+                setJobsCheckboxTouched(true);
+                setAlsoListOnJobs(e.target.checked);
+              }}
+              disabled={submitting}
+            />
+            <span>Also list on Jobs Board</span>
+          </label>
 
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10, marginTop: 6, flexWrap: "wrap" }}>
             {!showReferralFields && (
