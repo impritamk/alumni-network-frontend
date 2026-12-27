@@ -23,6 +23,7 @@ const LoginPage = () => {
       navigate("/");
     } catch (err) { 
       toast.error(err.response?.data?.message || "Login failed"); 
+    } finally {
       setIsLoading(false); 
     } 
   };
@@ -36,6 +37,7 @@ const LoginPage = () => {
       navigate("/"); 
     } catch (err) {
       toast.error("Guest login failed.");
+    } finally {
       setIsGuestLoading(false); 
     }
   };
@@ -100,7 +102,7 @@ const LoginPage = () => {
           </button>
         </form>
         <p style={{ textAlign: "center", marginTop: 15, color: "var(--text-muted)" }}>
-          Don't have an account? <Link to="/register" className="text-blue">Register</Link> {" | "} <Link to="/forgot-password" className="text-blue">Forgot Password?</Link>
+          Don't have an account? <Link to="/register" className="text-accent">Register</Link> {" | "} <Link to="/forgot-password" className="text-accent">Forgot Password?</Link>
         </p>
       </div>
     </div>

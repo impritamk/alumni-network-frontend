@@ -3,7 +3,7 @@ import React, { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import axios from "axios";
 import toast, { Toaster } from "react-hot-toast";
-import { PageSkeleton } from "../App";
+import { AlumniDirectorySkeleton } from "../components/Skeletons";
 
 const AlumniList = () => {
   const [alumni, setAlumni] = useState([]); 
@@ -36,14 +36,14 @@ const AlumniList = () => {
         </div>
       </div>
 
-      {loading ? <PageSkeleton /> : (
+      {loading ? <AlumniDirectorySkeleton /> : (
         <div className="grid-3">
           {alumni.map((person) => (
             <div key={person.id} className="card" style={{ display: "flex", flexDirection: "column", justifyContent: "space-between" }}>
               <div>
                 <h3 style={{ margin: "0 0 5px 0" }}>{person.first_name} {person.last_name}</h3>
                 <p style={{ color: "var(--text-muted)", fontSize: "14px", margin: "0 0 10px 0", lineHeight: "1.4" }}>{person.headline || "Alumni"}</p>
-                <span style={{ fontSize: "11px", background: "#f1f5f9", padding: "4px 8px", borderRadius: "4px", color: "#475569", fontWeight: "600" }}>Batch {person.passout_year}</span>
+                <span className="job-tag job-tag-green" style={{ fontSize: "11px", padding: "3px 9px" }}>Batch {person.passout_year}</span>
               </div>
               <Link to={`/alumni/${person.id}`} className="btn-secondary" style={{ textDecoration: "none", display: "block", textAlign: "center", marginTop: "15px" }}>View Profile</Link>
             </div>

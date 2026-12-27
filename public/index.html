@@ -4,7 +4,7 @@
     <link rel="manifest" href="/manifest.json" />
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="theme-color" content="#F8F7F4" />
+    <meta name="theme-color" content="#059669" />
     <meta
       name="description"
       content="Alumni Network - Connect with alumni, discover job opportunities"
@@ -17,9 +17,94 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+      #ca-prehydrate-splash {
+        position: fixed;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        background: radial-gradient(circle at 50% 35%, rgba(5, 150, 105, 0.14), transparent 60%), #F8F7F4;
+        color: #18181B;
+        font-family: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        z-index: 9999;
+      }
+      html.dark-init #ca-prehydrate-splash {
+        background: radial-gradient(circle at 50% 35%, rgba(16, 185, 129, 0.16), transparent 60%), #09090B;
+        color: #FAFAFA;
+      }
+      .ca-pre-logo-wrap {
+        width: 72px;
+        height: 72px;
+        border-radius: 20px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: rgba(5, 150, 105, 0.12);
+        border: 1px solid rgba(5, 150, 105, 0.28);
+        box-shadow: 0 12px 32px -8px rgba(5, 150, 105, 0.28);
+        margin-bottom: 16px;
+      }
+      html.dark-init .ca-pre-logo-wrap img {
+        filter: invert(1) brightness(2);
+      }
+      .ca-pre-title {
+        font-size: 22px;
+        font-weight: 800;
+        letter-spacing: -0.03em;
+        margin: 0 0 14px 0;
+      }
+      .ca-pre-title span {
+        color: #059669;
+      }
+      html.dark-init .ca-pre-title span {
+        color: #10B981;
+      }
+      .ca-pre-bar {
+        width: 140px;
+        height: 4px;
+        border-radius: 999px;
+        background: rgba(5, 150, 105, 0.18);
+        overflow: hidden;
+      }
+      .ca-pre-bar-fill {
+        width: 45%;
+        height: 100%;
+        border-radius: 999px;
+        background: linear-gradient(90deg, #059669, #10B981);
+        animation: caPreSlide 1.15s ease-in-out infinite;
+      }
+      @keyframes caPreSlide {
+        0% { transform: translateX(-110%); }
+        100% { transform: translateX(260%); }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .ca-pre-bar-fill { animation: none; width: 100%; }
+      }
+    </style>
+    <script>
+      (function () {
+        try {
+          if (localStorage.getItem('theme') === 'dark') {
+            document.documentElement.classList.add('dark-init');
+            var meta = document.querySelector('meta[name="theme-color"]');
+            if (meta) meta.setAttribute('content', '#09090B');
+          }
+        } catch (e) {}
+      })();
+    </script>
   </head>
   <body>
     <noscript>You need to enable JavaScript to run this app.</noscript>
-    <div id="root"></div>
+    <div id="root">
+      <div id="ca-prehydrate-splash" role="status" aria-label="Loading ConnectAlumni">
+        <div class="ca-pre-logo-wrap">
+          <img src="/logo-connectalumni.svg" alt="ConnectAlumni" width="42" height="42" />
+        </div>
+        <p class="ca-pre-title">Connect<span>Alumni</span></p>
+        <div class="ca-pre-bar"><div class="ca-pre-bar-fill"></div></div>
+      </div>
+    </div>
   </body>
 </html>

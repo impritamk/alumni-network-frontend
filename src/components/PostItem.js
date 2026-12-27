@@ -134,7 +134,7 @@ export const PostItem = ({ post, user, onDelete, isSingleView = false }) => {
               <i className="fas fa-briefcase" aria-hidden="true"></i> Hiring / Referral
             </span>
             {referral.eligibility && (
-              <span className="job-tag job-tag-blue">{referral.eligibility}</span>
+              <span className="job-tag job-tag-neutral">{referral.eligibility}</span>
             )}
             {referral.location && (
               <span className="job-tag job-tag-purple">

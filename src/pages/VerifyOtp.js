@@ -6,6 +6,7 @@ import toast, { Toaster } from "react-hot-toast";
 
 const VerifyOtp = () => {
   const [otp, setOtp] = useState(""); 
+  const [verifying, setVerifying] = useState(false);
   const [resending, setResending] = useState(false); 
   const [canResend, setCanResend] = useState(true); 
   const [countdown, setCountdown] = useState(0); 
@@ -22,6 +23,8 @@ const VerifyOtp = () => {
 
   const submit = async (e) => { 
     e.preventDefault(); 
+    if (verifying) return;
+    setVerifying(true);
     try { 
       const email = localStorage.getItem("pendingEmail"); 
       if (!email) { toast.error("Email not found."); navigate("/register"); return; } 
@@ -29,7 +32,8 @@ const VerifyOtp = () => {
       localStorage.removeItem("pendingEmail"); 
       toast.success("Email verified! Please login."); 
       navigate("/login"); 
-    } catch (err) { toast.error(err.response?.data?.message || "Invalid OTP"); } 
+    } catch (err) { toast.error(err.response?.data?.message || "Invalid OTP"); }
+    finally { setVerifying(false); }
   };
 
   const handleResendOtp = async () => { 
@@ -57,7 +61,13 @@ const VerifyOtp = () => {
         <form onSubmit={submit}>
           <label>OTP Code</label>
           <input className="input-box" type="text" value={otp} onChange={(e) => setOtp(e.target.value.replace(/\D/g, ""))} required maxLength={6} placeholder="123456" style={{ textAlign: "center", fontSize: "24px", letterSpacing: "8px", fontWeight: "bold" }} />
-          <button className="btn-primary" style={{ width: "100%", marginTop: 15 }}>Verify Email</button>
+          <button className="btn-primary" style={{ width: "100%", marginTop: 15 }} disabled={verifying}>
+            {verifying ? (
+              <><i className="fas fa-spinner fa-spin" style={{ marginRight: 8 }}></i> Verifying...</>
+            ) : (
+              "Verify Email"
+            )}
+          </button>
         </form>
         <div style={{ marginTop: 20, paddingTop: 20, borderTop: "1px solid var(--border-color)", textAlign: "center" }}>
           <p style={{ color: "var(--text-muted)", marginBottom: 10 }}>Didn't receive the OTP?</p>

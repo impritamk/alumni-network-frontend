@@ -3,7 +3,8 @@ import React, { useState, useEffect, useCallback } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import axios from "axios";
 import toast, { Toaster } from "react-hot-toast";
-import { useAuth, PageSkeleton } from "../App";
+import { useAuth } from "../App";
+import { FeedSkeleton, ProfileSkeleton } from "../components/Skeletons";
 import { PostItem } from "../components/PostItem";
 
 const ConnectButton = ({ userId }) => {
@@ -73,7 +74,7 @@ const AlumniProfile = () => {
     try { await axios.delete(`/api/posts/${postId}`); toast.success("Deleted"); fetchUserPosts(); } catch (err) { toast.error("Failed to delete"); } 
   };
 
-  if (loading) return <PageSkeleton />;
+  if (loading) return <ProfileSkeleton />;
   if (error || !profileUser) return <div className="page-container"><Toaster /><div className="card" style={{ textAlign: "center" }}><h2><i className="fas fa-user-slash" style={{ color: "var(--danger)", marginRight: 10 }}></i>User Not Found</h2><p style={{ color: "var(--text-muted)", marginBottom: 15 }}>{error || "This user profile could not be found."}</p><Link to="/alumni" className="btn-primary" style={{ display: "inline-block" }}>Back to Alumni List</Link></div></div>;
   
   return (
@@ -87,7 +88,7 @@ const AlumniProfile = () => {
             {profileUser.open_to && ( <span style={{ display: "inline-block", background: "#f3e8ff", color: "#7c3aed", padding: "6px 12px", borderRadius: "20px", fontSize: "13px", fontWeight: "600", marginBottom: "15px" }}><i className="fas fa-hands-helping" style={{ marginRight: "6px" }}></i> Open To: {profileUser.open_to}</span> )}
           </div>
           <div style={{ display: "flex", gap: "15px" }}>
-            {profileUser.linkedin_url && ( <a href={profileUser.linkedin_url} target="_blank" rel="noopener noreferrer" style={{ color: "#0077b5", fontSize: "28px", transition: "transform 0.2s" }} title="LinkedIn Profile"><i className="fab fa-linkedin"></i></a> )}
+            {profileUser.linkedin_url && ( <a href={profileUser.linkedin_url} target="_blank" rel="noopener noreferrer" style={{ color: "var(--accent)", fontSize: "28px", transition: "transform 0.2s" }} title="LinkedIn Profile"><i className="fab fa-linkedin"></i></a> )}
             {profileUser.github_url && ( <a href={profileUser.github_url} target="_blank" rel="noopener noreferrer" style={{ color: "var(--text-main)", fontSize: "28px", transition: "transform 0.2s" }} title="GitHub/Portfolio"><i className="fab fa-github"></i></a> )}
           </div>
         </div>
@@ -109,14 +110,14 @@ const AlumniProfile = () => {
       
       <div style={{ marginTop: "30px" }}>
         <h3 style={{ marginBottom: "15px", display: "flex", alignItems: "center", gap: "10px" }}><i className="fas fa-pencil-alt" style={{ color: "var(--primary)" }}></i> Recent Posts by {profileUser.first_name}</h3>
-        {postsLoading ? ( <p style={{ color: "var(--text-muted)" }}>Loading posts...</p> ) : userPosts.length === 0 ? ( <div className="card" style={{ textAlign: "center", background: "transparent", border: "1px dashed var(--border-color)", boxShadow: "none" }}><p style={{ color: "var(--text-muted)", margin: 0 }}>This user hasn't posted anything yet.</p></div> ) : (
+        {postsLoading ? ( <FeedSkeleton showSidebar={false} postCount={2} /> ) : userPosts.length === 0 ? ( <div className="card" style={{ textAlign: "center", background: "transparent", border: "1px dashed var(--border-color)", boxShadow: "none" }}><p style={{ color: "var(--text-muted)", margin: 0 }}>This user hasn't posted anything yet.</p></div> ) : (
            <div style={{ display: "flex", flexDirection: "column" }}>
              {userPosts.map(post => ( <PostItem key={post.id} post={post} user={currentUser} onDelete={handleDeletePost} onRefresh={fetchUserPosts} /> ))}
            </div>
         )}
       </div>
 
-      <Link to="/alumni" className="text-blue" style={{ display: "inline-block", marginTop: 20, fontSize: "16px", fontWeight: "600" }}>← Back to Directory</Link>
+      <Link to="/alumni" className="text-accent" style={{ display: "inline-block", marginTop: 20, fontSize: "16px", fontWeight: "600" }}>← Back to Directory</Link>
     </div>
   );
 };

@@ -3,7 +3,8 @@ import React, { useState, useEffect, useCallback } from "react";
 import { Link, useNavigate } from "react-router-dom"; // Added useNavigate
 import axios from "axios";
 import toast, { Toaster } from "react-hot-toast";
-import { useAuth, PageSkeleton } from "../App";
+import { useAuth } from "../App";
+import { FeedSkeleton } from "../components/Skeletons";
 import { PostItem } from "../components/PostItem";
 import {
   normalizeApplyUrl,
@@ -153,6 +154,7 @@ const CreatePostModal = ({ onClose, onSuccess }) => {
       onSuccess();
     } catch (err) {
       toast.error("Failed to post");
+    } finally {
       setSubmitting(false);
     }
   };
@@ -388,7 +390,7 @@ const FeedPage = () => {
     } catch (err) { toast.error("Failed to delete"); } 
   };
 
-  if (loading) return <PageSkeleton />;
+  if (loading) return <FeedSkeleton />;
   
   return (
     <div className="page-container" style={{ maxWidth: 1100, margin: "0 auto" }}>
@@ -440,7 +442,7 @@ const FeedPage = () => {
         <div style={{ flex: "1 1 300px", maxWidth: "350px", width: "100%", position: "sticky", top: "20px", display: "flex", flexDirection: "column", gap: "20px", margin: "0 auto" }}>
           
           <div className="card" style={{ padding: "25px 20px", textAlign: "center", position: "relative", overflow: "hidden" }}>
-            <div style={{ position: "absolute", top: 0, left: 0, right: 0, height: "60px", background: "linear-gradient(to right, var(--primary), #8b5cf6)" }}></div>
+            <div style={{ position: "absolute", top: 0, left: 0, right: 0, height: "60px", background: "linear-gradient(135deg, #064E3B 0%, var(--accent) 100%)" }}></div>
             <div style={{ width: 80, height: 80, borderRadius: "50%", background: "var(--bg-color)", border: "4px solid var(--card-bg)", color: "var(--primary)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "32px", fontWeight: "bold", margin: "20px auto 10px", position: "relative", zIndex: 2 }}>
               {user?.first_name ? user.first_name[0] : "A"}
             </div>
@@ -494,7 +496,7 @@ const FeedPage = () => {
                )) : (
                  <div style={{ textAlign: "center", padding: "10px 0" }}>
                    <p style={{ margin: 0, fontSize: "13px", color: "var(--text-muted)" }}>No recent conversations.</p>
-                   <Link to="/connections" className="text-blue" style={{ fontSize: "12px", display: "block", marginTop: "5px" }}>Find someone to message</Link>
+                   <Link to="/connections" className="text-accent" style={{ fontSize: "12px", display: "block", marginTop: "5px" }}>Find someone to message</Link>
                  </div>
                )}
              </div>

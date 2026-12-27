@@ -16,6 +16,10 @@ const LandingPage = ({ onExploreAsGuest }) => {
       document.body.classList.remove("dark-mode");
       localStorage.setItem("theme", "light"); 
     }
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) {
+      meta.setAttribute("content", newMode ? "#09090B" : "#059669");
+    }
   };
 
   return (
@@ -29,7 +33,7 @@ const LandingPage = ({ onExploreAsGuest }) => {
           <img src="/logo-connectalumni.svg" alt="Logo" style={{ width: "45px", height: "45px", filter: isDark ? "invert(1) brightness(2)" : "none" }} />
           <div style={{ fontFamily: "'Poppins', sans-serif", letterSpacing: "-0.5px" }}>
             <span style={{ color: "var(--text-main)" }}>Connect</span>
-            <span style={{ color: "var(--primary)" }}>Alumni</span>
+            <span style={{ color: "var(--accent)" }}>Alumni</span>
           </div>
         </div>
         
@@ -47,19 +51,19 @@ const LandingPage = ({ onExploreAsGuest }) => {
           2. HERO SECTION (THE "WHAT")
       ========================================= */}
       <div className="landing-hero" style={{ textAlign: "center", padding: "60px 20px 80px", display: "flex", flexDirection: "column", alignItems: "center" }}>
-        <span style={{ background: "var(--bg-color)", color: "var(--primary)", padding: "8px 16px", borderRadius: "20px", fontSize: "14px", fontWeight: "bold", marginBottom: "20px", border: "1px solid var(--primary)" }}>
+        <span style={{ background: "var(--accent-soft)", color: "var(--accent)", padding: "8px 16px", borderRadius: "20px", fontSize: "14px", fontWeight: "bold", marginBottom: "20px", border: "1px solid var(--accent-border)" }}>
           <i className="fas fa-graduation-cap" style={{ marginRight: "8px" }}></i> 
           Exclusive to Chaibasa Engineering College
         </span>
         <h1 className="landing-title" style={{ fontSize: "clamp(36px, 5vw, 56px)", lineHeight: "1.2", marginBottom: "20px", maxWidth: "800px" }}>
-          Your Campus. <span style={{ color: "var(--primary)" }}>Your Network.</span> Your Future.
+          Your Campus. <span style={{ color: "var(--accent)" }}>Your Network.</span> Your Future.
         </h1>
         <p className="landing-subtitle" style={{ fontSize: "18px", color: "var(--text-muted)", maxWidth: "700px", lineHeight: "1.6", marginBottom: "40px" }}>
           Bridge the gap between graduation and your career. ConnectAlumni is the dedicated networking space for CEC students and alumni to share opportunities, seek mentorship, and grow together.
         </p>
         
         <div style={{ display: "flex", gap: "20px", justifyContent: "center", flexWrap: "wrap" }}>
-          <Link to="/register" className="btn-primary" style={{ padding: "16px 32px", fontSize: "18px", borderRadius: "8px", boxShadow: "0 4px 14px rgba(37, 99, 235, 0.3)" }}>
+          <Link to="/register" className="btn-primary" style={{ padding: "16px 32px", fontSize: "18px", borderRadius: "8px", boxShadow: "0 4px 14px var(--accent-glow)" }}>
             Join the Network <i className="fas fa-arrow-right" style={{ marginLeft: "8px" }}></i>
           </Link>
           <button onClick={onExploreAsGuest} className="btn-secondary" style={{ padding: "16px 32px", fontSize: "18px", borderRadius: "8px" }}>
@@ -145,7 +149,7 @@ const LandingPage = ({ onExploreAsGuest }) => {
         </div>
 
         <div className="card" style={{ padding: "35px 25px", transition: "transform 0.3s", cursor: "default" }} onMouseOver={(e) => e.currentTarget.style.transform = "translateY(-5px)"} onMouseOut={(e) => e.currentTarget.style.transform = "translateY(0)"}>
-          <i className="fas fa-shield-alt feature-icon" style={{ fontSize: "36px", color: "#3b82f6", marginBottom: "20px" }}></i>
+          <i className="fas fa-shield-alt feature-icon" style={{ fontSize: "36px", color: "var(--accent)", marginBottom: "20px" }}></i>
           <h3 style={{ marginTop: 0 }}>Verified & Secure</h3>
           <p style={{ color: "var(--text-muted)", fontSize: "15px", lineHeight: 1.6, margin: 0 }}>Strict backend JWT authentication and OTP verification ensures that your data stays within the trusted college community.</p>
         </div>

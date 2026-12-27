@@ -3,6 +3,7 @@ import React, { useState, useEffect, useCallback } from "react";
 import axios from "axios";
 import toast, { Toaster } from "react-hot-toast";
 import { useAuth } from "../App";
+import { JobsSkeleton } from "../components/Skeletons";
 import {
   normalizeApplyUrl,
   extractApplyUrl,
@@ -141,6 +142,7 @@ const JobFormModal = ({ job, onClose, onSuccess }) => {
       onSuccess();
     } catch (err) {
       toast.error(err.response?.data?.message || "Failed to save job");
+    } finally {
       setSubmitting(false);
     }
   };
@@ -379,7 +381,7 @@ const JobCard = ({ job, onJobDeleted }) => {
 
       <div className="job-card-pills">
         {job.location && (
-          <span className="job-tag job-tag-blue">
+          <span className="job-tag job-tag-neutral">
             <i className="fas fa-map-marker-alt" aria-hidden="true"></i> {job.location}
           </span>
         )}
@@ -522,11 +524,7 @@ const JobsPage = () => {
   }, [loadJobs]);
 
   if (loading) {
-    return (
-      <div style={{ textAlign: "center", padding: "50px", color: "var(--text-muted)" }}>
-        Loading jobs...
-      </div>
-    );
+    return <JobsSkeleton />;
   }
 
   return (

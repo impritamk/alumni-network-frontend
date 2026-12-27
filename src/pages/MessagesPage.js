@@ -5,11 +5,45 @@ import axios from "axios";
 import toast, { Toaster } from "react-hot-toast";
 import { io } from "socket.io-client";
 import { useAuth } from "../App"; 
+import { MessagesSkeleton } from "../components/Skeletons";
 
 const API_URL = process.env.REACT_APP_API_URL || "http://localhost:5000";
 
+const formatChatDateLabel = (dateInput) => {
+  const d = new Date(dateInput);
+  if (Number.isNaN(d.getTime())) return "";
+  const today = new Date();
+  const yesterday = new Date();
+  yesterday.setDate(today.getDate() - 1);
+
+  const dayKey = d.toDateString();
+  if (dayKey === today.toDateString()) return "Today";
+  if (dayKey === yesterday.toDateString()) return "Yesterday";
+  return d.toLocaleDateString("en-GB", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  });
+};
+
+const formatBubbleTimestamp = (dateInput) => {
+  const d = new Date(dateInput);
+  if (Number.isNaN(d.getTime())) return "";
+  const datePart = d.toLocaleDateString("en-GB", {
+    day: "numeric",
+    month: "short",
+  });
+  const timePart = d.toLocaleTimeString([], {
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+  return `${datePart} • ${timePart}`;
+};
+
 const MessageInput = ({ activeRoom, user, socketRef, onMessageSent }) => {
   const [newMessage, setNewMessage] = useState("");
+  const [isSending, setIsSending] = useState(false);
+  const isSendingRef = useRef(false);
   const typingTimeoutRef = useRef(null);
 
   const handleTyping = (e) => {
@@ -28,25 +62,68 @@ const MessageInput = ({ activeRoom, user, socketRef, onMessageSent }) => {
 
   const sendMessage = async (e) => { 
     e.preventDefault(); 
-    if (!newMessage.trim() || !activeRoom) return; 
+    if (isSendingRef.current) return;
+
+    const trimmedMessage = newMessage.trim();
+    if (!trimmedMessage || !activeRoom) return; 
     
     if (user?.email === 'alumninetworkplatform@gmail.com') {
       toast.error("🔒 Guest accounts cannot send messages.");
       setNewMessage(""); 
       return;
     }
+
+    isSendingRef.current = true;
+    setIsSending(true);
+    const pendingText = newMessage;
+    setNewMessage("");
+    if (typingTimeoutRef.current) {
+      clearTimeout(typingTimeoutRef.current);
+      typingTimeoutRef.current = null;
+    }
+    if (socketRef.current) {
+      socketRef.current.emit("stopTyping", activeRoom.id);
+    }
     
     try { 
-      const res = await axios.post(`/api/messages/${activeRoom.id}`, { message: newMessage }); 
+      const res = await axios.post(`/api/messages/${activeRoom.id}`, { message: pendingText }); 
       onMessageSent(res.data.message); 
-      setNewMessage(""); 
-    } catch (err) { toast.error("Failed to send message"); } 
+    } catch (err) {
+      setNewMessage(pendingText);
+      toast.error("Failed to send message");
+    } finally {
+      isSendingRef.current = false;
+      setIsSending(false);
+    }
+  };
+
+  const handleKeyDown = (e) => {
+    if (e.key === "Enter" && (e.repeat || isSendingRef.current)) {
+      e.preventDefault();
+    }
   };
 
   return (
     <form onSubmit={sendMessage} style={{ display: "flex", padding: "15px", background: "var(--bg-color)", borderTop: "1px solid var(--border-color)" }}>
-      <input type="text" className="input-box" value={newMessage} onChange={handleTyping} placeholder="Type a message..." style={{ flex: 1, borderRadius: "24px", marginBottom: 0 }} />
-      <button type="submit" className="btn-primary" style={{ borderRadius: "50%", width: "45px", height: "45px", marginLeft: "10px", padding: 0, display: "flex", alignItems: "center", justifyContent: "center" }}><i className="fas fa-paper-plane"></i></button>
+      <input
+        type="text"
+        className="input-box"
+        value={newMessage}
+        onChange={handleTyping}
+        onKeyDown={handleKeyDown}
+        placeholder="Type a message..."
+        disabled={isSending}
+        style={{ flex: 1, borderRadius: "24px", marginBottom: 0 }}
+      />
+      <button
+        type="submit"
+        className="btn-primary"
+        disabled={isSending || !newMessage.trim()}
+        aria-label="Send message"
+        style={{ borderRadius: "50%", width: "45px", height: "45px", marginLeft: "10px", padding: 0, display: "flex", alignItems: "center", justifyContent: "center" }}
+      >
+        <i className={isSending ? "fas fa-spinner fa-spin" : "fas fa-paper-plane"}></i>
+      </button>
     </form>
   );
 };
@@ -62,28 +139,38 @@ const MessagesPage = () => {
   const [inbox, setInbox] = useState([]); 
   const [searchParams] = useSearchParams(); 
   const targetUserId = searchParams.get("userId");
+  const [inboxLoading, setInboxLoading] = useState(!targetUserId);
+  const [messagesLoading, setMessagesLoading] = useState(Boolean(targetUserId));
 
   const loadInbox = useCallback(async () => { 
+    setInboxLoading(true);
     try { 
       const res = await axios.get("/api/inbox"); 
       setInbox(res.data.rooms || []); 
-    } catch (err) { console.error("Failed to load inbox"); } 
+    } catch (err) { console.error("Failed to load inbox"); }
+    finally { setInboxLoading(false); }
   }, []);
 
   const fetchMessages = useCallback(async (roomId) => { 
+    setMessagesLoading(true);
     try { 
       const res = await axios.get(`/api/messages/${roomId}`); 
       setMessages(res.data.messages || []); 
-    } catch (err) { console.error(err); } 
+    } catch (err) { console.error(err); }
+    finally { setMessagesLoading(false); }
   }, []);
 
   const startChat = useCallback(async (otherUserId) => { 
+    setMessagesLoading(true);
     try { 
       const roomRes = await axios.post(`/api/messages/room/${otherUserId}`); 
       setActiveRoom(roomRes.data.room); 
       setChatPartner(roomRes.data.otherUser); 
-      fetchMessages(roomRes.data.room.id); 
-    } catch (err) { toast.error("Failed to start chat"); } 
+      await fetchMessages(roomRes.data.room.id); 
+    } catch (err) {
+      toast.error("Failed to start chat");
+      setMessagesLoading(false);
+    } 
   }, [fetchMessages]);
 
   useEffect(() => {
@@ -96,7 +183,11 @@ const MessagesPage = () => {
 
       socket.on("receiveMessage", (newMsg) => {
         if (newMsg.sender_id !== user.id) {
-          setMessages((prevMessages) => [...prevMessages, newMsg]);
+          setMessages((prevMessages) =>
+            prevMessages.some((m) => m.id === newMsg.id)
+              ? prevMessages
+              : [...prevMessages, newMsg]
+          );
           setIsTyping(false);
           socket.emit("markAsRead", { roomId: activeRoom.id, userId: user.id });
         }
@@ -137,7 +228,10 @@ const MessagesPage = () => {
   };
 
   const handleNewMessageSent = (newMsg) => {
-    setMessages(prev => [...prev, newMsg]);
+    if (!newMsg) return;
+    setMessages((prev) =>
+      prev.some((m) => m.id === newMsg.id) ? prev : [...prev, newMsg]
+    );
   };
 
   return (
@@ -159,7 +253,9 @@ const MessagesPage = () => {
 
         <div style={{ flex: 1, padding: "20px", overflowY: "auto", display: "flex", flexDirection: "column", gap: "10px", background: "var(--card-bg)" }}>
           {!activeRoom ? (
-            inbox.length === 0 ? ( <div style={{ margin: "auto", color: "var(--text-muted)", textAlign: "center" }}><i className="fas fa-inbox fa-3x" style={{ marginBottom: 10 }}></i><p>Your inbox is empty.</p></div> ) : (
+            inboxLoading ? (
+              <MessagesSkeleton variant="inbox" />
+            ) : inbox.length === 0 ? ( <div style={{ margin: "auto", color: "var(--text-muted)", textAlign: "center" }}><i className="fas fa-inbox fa-3x" style={{ marginBottom: 10 }}></i><p>Your inbox is empty.</p></div> ) : (
               <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
                 {inbox.map((item) => (
                   <div key={item.room.id} onClick={() => startChat(item.otherUser.id)} style={{ display: "flex", alignItems: "center", gap: "15px", padding: "15px", border: "1px solid var(--border-color)", borderRadius: "12px", cursor: "pointer" }}>
@@ -172,32 +268,48 @@ const MessagesPage = () => {
                 ))}
               </div>
             )
+          ) : messagesLoading ? (
+            <MessagesSkeleton variant="chat" />
           ) : messages.length === 0 ? ( <div style={{ margin: "auto", color: "var(--text-muted)", textAlign: "center" }}><i className="fas fa-comments fa-3x" style={{ marginBottom: 10 }}></i><p>No messages yet. Say hi! 👋</p></div> ) : (
-            messages.map((msg) => {
+            messages.map((msg, idx) => {
               const isMe = msg.sender_id === user.id;
+              const currentDay = msg.created_at ? new Date(msg.created_at).toDateString() : "";
+              const prevDay = idx > 0 && messages[idx - 1]?.created_at
+                ? new Date(messages[idx - 1].created_at).toDateString()
+                : "";
+              const showDateDivider = currentDay && currentDay !== prevDay;
+              const dateLabel = showDateDivider ? formatChatDateLabel(msg.created_at) : "";
+
               return (
-                <div key={msg.id} className={isMe ? 'message-bubble message-mine' : 'message-bubble message-theirs'}>
-                  <div>{msg.message}</div>
-                  
-                  <div style={{ 
-                    fontSize: "10px", opacity: 0.8, marginTop: "5px", display: "flex", 
-                    justifyContent: isMe ? "flex-end" : "flex-start", alignItems: "center", gap: "6px" 
-                  }}>
-                    {new Date(msg.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                <React.Fragment key={msg.id}>
+                  {showDateDivider && dateLabel && (
+                    <div className="chat-date-divider">
+                      <span className="chat-date-pill">{dateLabel}</span>
+                    </div>
+                  )}
+                  <div className={isMe ? 'message-bubble message-mine' : 'message-bubble message-theirs'}>
+                    <div>{msg.message}</div>
                     
-                    {isMe && (
-                      <span style={{ fontSize: "11px", color: msg.read_status === 'read' ? "#3b82f6" : "inherit" }}>
-                        {msg.read_status === 'read' ? (
-                          <i className="fas fa-check-double"></i>
-                        ) : msg.read_status === 'delivered' ? (
-                          <i className="fas fa-check-double"></i>
-                        ) : (
-                          <i className="fas fa-check"></i>
-                        )}
-                      </span>
-                    )}
+                    <div style={{ 
+                      fontSize: "10px", opacity: 0.8, marginTop: "5px", display: "flex", 
+                      justifyContent: isMe ? "flex-end" : "flex-start", alignItems: "center", gap: "6px" 
+                    }}>
+                      <span>{formatBubbleTimestamp(msg.created_at)}</span>
+                      
+                      {isMe && (
+                        <span style={{ fontSize: "11px", color: msg.read_status === 'read' ? "var(--accent)" : "inherit" }}>
+                          {msg.read_status === 'read' ? (
+                            <i className="fas fa-check-double"></i>
+                          ) : msg.read_status === 'delivered' ? (
+                            <i className="fas fa-check-double"></i>
+                          ) : (
+                            <i className="fas fa-check"></i>
+                          )}
+                        </span>
+                      )}
+                    </div>
                   </div>
-                </div>
+                </React.Fragment>
               );
             })
           )}

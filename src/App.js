@@ -4,6 +4,8 @@ import { BrowserRouter as Router, Routes, Route, Navigate } from "react-router-d
 import axios from "axios";
 import toast, { Toaster } from "react-hot-toast";
 import Navbar from "./components/Navbar";
+import SplashScreen from "./components/SplashScreen";
+import { FeedSkeleton } from "./components/Skeletons";
 
 const LoginPage = lazy(() => import('./pages/LoginPage'));
 const RegisterPage = lazy(() => import('./pages/RegisterPage'));
@@ -66,7 +68,7 @@ const AuthProvider = ({ children }) => {
   
   const fetchUser = async () => { 
     try { 
-      const res = await axios.get("/api/auth/me"); 
+      const res = await axios.get("/api/auth/me", { timeout: 12000 }); 
       setUser(res.data.user); 
     } catch (err) { 
       localStorage.removeItem("token"); 
@@ -97,6 +99,7 @@ const AuthProvider = ({ children }) => {
   
   return (
     <AuthContext.Provider value={{ user, login, register, logout, loading }}>
+      <SplashScreen active={loading} />
       {children}
     </AuthContext.Provider>
   );
@@ -108,11 +111,7 @@ const AuthProvider = ({ children }) => {
 const PrivateRoute = ({ children }) => { 
   const { user, loading } = useAuth(); 
   if (loading) {
-    return (
-      <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100vh', fontSize: '20px', color: 'var(--text-muted)' }}>
-        <i className="fas fa-spinner fa-spin" style={{ color: "var(--primary)", marginRight: "10px" }}></i> Loading...
-      </div>
-    );
+    return null;
   }
   return user ? children : <Navigate to="/login" replace />; 
 };
@@ -130,25 +129,7 @@ const PrivateLayout = ({ children }) => {
 // GLOBAL LOADING SKELETON
 // ==============================
 export const PageSkeleton = () => {
-  return (
-    <div className="page-container">
-      <div className="card" style={{ marginBottom: 20, display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-        <div className="skeleton skeleton-title" style={{ width: "30%", height: "30px", margin: 0 }}></div>
-        <div className="skeleton" style={{ width: "100px", height: "35px", borderRadius: "6px" }}></div>
-      </div>
-      <div className="grid-3">
-        {[1, 2, 3, 4, 5, 6].map(i => (
-          <div key={i} className="card" style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
-            <div className="skeleton skeleton-title" style={{ width: "60%" }}></div>
-            <div className="skeleton skeleton-text" style={{ width: "40%" }}></div>
-            <div className="skeleton skeleton-text" style={{ marginTop: "10px", height: "10px" }}></div>
-            <div className="skeleton skeleton-text" style={{ height: "10px" }}></div>
-            <div className="skeleton" style={{ width: "100px", height: "30px", marginTop: "10px", borderRadius: "6px" }}></div>
-          </div>
-        ))}
-      </div>
-    </div>
-  );
+  return <FeedSkeleton showSidebar={false} postCount={3} />;
 };
 
 // Smart routing: Shows Feed if logged in, Landing Page if not.
@@ -156,7 +137,8 @@ const IndexRoute = () => {
   const { user, loading, login } = useAuth();
   const [isGuestStarting, setIsGuestStarting] = useState(false);
   
-  if (loading || isGuestStarting) return <PageSkeleton />; 
+  if (loading) return null;
+  if (isGuestStarting) return <FeedSkeleton />;
 
   if (user) {
     return <PrivateLayout><FeedPage /></PrivateLayout>;
@@ -169,6 +151,7 @@ const IndexRoute = () => {
       toast.success("Welcome to the Guest Feed!");
     } catch (err) {
       toast.error("Could not load guest feed.");
+    } finally {
       setIsGuestStarting(false);
     }
   };
@@ -189,7 +172,30 @@ function App() {
   return (
     <>
       {/* 1. Move Toaster outside of the Router and Provider to protect its lifecycle */}
-      <Toaster position="top-center" toastOptions={{ duration: 3000 }} />
+      <Toaster
+        position="top-center"
+        toastOptions={{
+          duration: 3000,
+          style: {
+            background: "var(--card-bg)",
+            color: "var(--text-main)",
+            border: "1px solid var(--border-color)",
+            borderRadius: "12px",
+          },
+          success: {
+            iconTheme: {
+              primary: "#059669",
+              secondary: "#FFFFFF",
+            },
+          },
+          loading: {
+            iconTheme: {
+              primary: "#059669",
+              secondary: "#D1FAE5",
+            },
+          },
+        }}
+      />
       
       <Router>
         <AuthProvider>

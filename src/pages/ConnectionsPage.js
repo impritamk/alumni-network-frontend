@@ -4,6 +4,7 @@ import { Link } from "react-router-dom";
 import axios from "axios";
 import toast, { Toaster } from "react-hot-toast";
 import { useAuth } from "../App"; // Connects back to your auth logic
+import { ConnectionsSkeleton } from "../components/Skeletons";
 
 const ConnectionsPage = () => {
   const { user } = useAuth();
@@ -52,7 +53,7 @@ const ConnectionsPage = () => {
     } catch (err) { toast.error("Failed to reject"); } 
   };
 
-  if (loading) return <div style={{ textAlign: "center", padding: "50px", color: "var(--text-muted)" }}>Loading connections...</div>;
+  if (loading) return <ConnectionsSkeleton />;
     
   return (
     <div className="page-container"><Toaster /><h1>My Network</h1>

@@ -1,9 +1,33 @@
 {
   "appId": "com.connectalumni.app",
   "appName": "ConnectAlumni",
-  "webDir": "dist",
+  "webDir": "build",
   "server": {
     "url": "https://alumni-network-frontend-sepia.vercel.app",
-    "cleartext": false
+    "cleartext": false,
+    "androidScheme": "https",
+    "allowNavigation": [
+      "alumni-network-frontend-sepia.vercel.app",
+      "*.vercel.app",
+      "alumni-network-backend-9p0y.onrender.com"
+    ]
+  },
+  "android": {
+    "backgroundColor": "#064E3B",
+    "allowMixedContent": false
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 1200,
+      "launchAutoHide": true,
+      "backgroundColor": "#064E3B",
+      "androidScaleType": "CENTER_CROP",
+      "showSpinner": false
+    },
+    "StatusBar": {
+      "style": "LIGHT",
+      "backgroundColor": "#059669",
+      "overlaysWebView": false
+    }
   }
 }

@@ -89,7 +89,7 @@ const NavIcon = ({ name }) => {
 const syncThemeMeta = (dark) => {
   const meta = document.querySelector('meta[name="theme-color"]');
   if (meta) {
-    meta.setAttribute("content", dark ? "#09090B" : "#F8F7F4");
+    meta.setAttribute("content", dark ? "#09090B" : "#059669");
   }
 };
 

@@ -26,6 +26,7 @@ const RegisterPage = () => {
       window.location.href = "/verify-otp"; 
     } catch (err) { 
       toast.error(err.response?.data?.message || "Registration failed"); 
+    } finally {
       setIsSubmitting(false);
     }
   };
@@ -70,7 +71,7 @@ const RegisterPage = () => {
           </button>
         </form>
         <p style={{ textAlign: "center", marginTop: 15, color: "var(--text-muted)" }}>
-          Already have an account? <Link to="/login" className="text-blue">Login</Link>
+          Already have an account? <Link to="/login" className="text-accent">Login</Link>
         </p>
       </div>
     </div>

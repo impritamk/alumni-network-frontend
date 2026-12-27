@@ -34,7 +34,7 @@ const NotFoundPage = () => {
           margin: "0", 
           color: "var(--primary)", 
           lineHeight: "1",
-          textShadow: "0px 15px 25px rgba(37, 99, 235, 0.2)" 
+          textShadow: "0px 15px 25px var(--accent-glow)" 
         }}>
           4<i className="fas fa-compass animate-spin" style={{ color: "var(--text-muted)", fontSize: "0.8em", margin: "0 10px" }}></i>4
         </h1>
@@ -47,7 +47,7 @@ const NotFoundPage = () => {
         The page you are looking for might have been removed, had its name changed, or is temporarily unavailable in the campus network.
       </p>
       
-      <Link to="/" className="btn-primary" style={{ display: "inline-block", padding: "14px 32px", fontSize: "16px", borderRadius: "30px", boxShadow: "0 4px 14px rgba(37, 99, 235, 0.3)" }}>
+      <Link to="/" className="btn-primary" style={{ display: "inline-block", padding: "14px 32px", fontSize: "16px", borderRadius: "30px", boxShadow: "0 4px 14px var(--accent-glow)" }}>
         <i className="fas fa-home" style={{ marginRight: "8px" }}></i> Return to Base
       </Link>
     </div>
