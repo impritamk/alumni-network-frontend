@@ -1,5 +1,5 @@
 {
-  "appId": "com.connectalumni.app",
+  "appId": "app.vercel.alumni_network_frontend_sepia.twa",
   "appName": "ConnectAlumni",
   "webDir": "build",
   "server": {
@@ -21,6 +21,7 @@
       "launchShowDuration": 1200,
       "launchAutoHide": true,
       "backgroundColor": "#064E3B",
+      "androidSplashResourceName": "splash",
       "androidScaleType": "CENTER_CROP",
       "showSpinner": false
     },

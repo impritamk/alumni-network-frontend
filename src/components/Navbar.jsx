@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import axios from "axios";
 import { useAuth } from "../App";
+import DownloadAppLink from "./DownloadAppLink";
 
 const NavIcon = ({ name }) => {
   const props = {
@@ -386,6 +387,11 @@ export default function Navbar() {
           <NavIcon name={isDark ? "sun" : "moon"} />
           <span>{isDark ? "Switch to Light Mode" : "Switch to Dark Mode"}</span>
         </button>
+
+        <DownloadAppLink
+          variant="button"
+          style={{ width: "100%", justifyContent: "flex-start", marginTop: 4 }}
+        />
 
         <button
           type="button"

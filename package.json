@@ -19,8 +19,9 @@
     "start": "react-scripts start",
     "build": "react-scripts build",
     "test": "react-scripts test",
-    "cap:sync": "npx cap sync android",
-    "cap:build": "npm run build && npx cap sync android"
+    "cap:configure": "node scripts/configure-android.js",
+    "cap:sync": "npx cap sync android && node scripts/configure-android.js",
+    "cap:build": "npm run build && npx cap sync android && node scripts/configure-android.js"
   },
   "devDependencies": {
     "@capacitor/cli": "^6.2.0",

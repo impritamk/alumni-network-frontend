@@ -1,6 +1,7 @@
 // src/pages/LandingPage.js
 import React, { useState } from "react";
 import { Link } from "react-router-dom";
+import DownloadAppLink from "../components/DownloadAppLink";
 
 const LandingPage = ({ onExploreAsGuest }) => {
   // --- Theme state & toggle for guests ---
@@ -69,6 +70,9 @@ const LandingPage = ({ onExploreAsGuest }) => {
           <button onClick={onExploreAsGuest} className="btn-secondary" style={{ padding: "16px 32px", fontSize: "18px", borderRadius: "8px" }}>
             <i className="fas fa-eye" style={{ marginRight: "8px" }}></i> Explore as Guest
           </button>
+        </div>
+        <div style={{ marginTop: "20px" }}>
+          <DownloadAppLink variant="pill" />
         </div>
       </div>
 

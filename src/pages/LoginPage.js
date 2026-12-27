@@ -3,6 +3,7 @@ import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import toast, { Toaster } from "react-hot-toast";
 import { useAuth } from "../App"; // Imports your auth logic from App.js
+import DownloadAppLink from "../components/DownloadAppLink";
 
 const LoginPage = () => {
   const { login } = useAuth(); 
@@ -104,6 +105,9 @@ const LoginPage = () => {
         <p style={{ textAlign: "center", marginTop: 15, color: "var(--text-muted)" }}>
           Don't have an account? <Link to="/register" className="text-accent">Register</Link> {" | "} <Link to="/forgot-password" className="text-accent">Forgot Password?</Link>
         </p>
+        <div style={{ marginTop: 14, paddingTop: 14, borderTop: "1px solid var(--border-color)", display: "flex", justifyContent: "center" }}>
+          <DownloadAppLink variant="pill" />
+        </div>
       </div>
     </div>
   );

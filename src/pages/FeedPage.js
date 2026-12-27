@@ -6,6 +6,7 @@ import toast, { Toaster } from "react-hot-toast";
 import { useAuth } from "../App";
 import { FeedSkeleton } from "../components/Skeletons";
 import { PostItem } from "../components/PostItem";
+import DownloadAppLink from "../components/DownloadAppLink";
 import {
   normalizeApplyUrl,
   parseReferralPost,
@@ -501,6 +502,8 @@ const FeedPage = () => {
                )}
              </div>
           </div>
+
+          <DownloadAppLink variant="card" />
 
           <div style={{ textAlign: "center", fontSize: "12px", color: "var(--text-muted)", padding: "0 10px" }}>
             <p>ConnectAlumni is a private network for Chaibasa Engineering College.</p>
