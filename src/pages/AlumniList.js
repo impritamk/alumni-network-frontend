@@ -2,7 +2,7 @@
 import React, { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import axios from "axios";
-import toast, { Toaster } from "react-hot-toast";
+import toast from "react-hot-toast";
 import { AlumniDirectorySkeleton } from "../components/Skeletons";
 
 const AlumniList = () => {
@@ -26,7 +26,6 @@ const AlumniList = () => {
 
   return (
     <div className="page-container">
-      <Toaster />
       <h1>Alumni Directory</h1>
       
       <div className="card" style={{ marginBottom: 20 }}>

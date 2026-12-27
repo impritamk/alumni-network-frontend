@@ -1,7 +1,7 @@
 // src/pages/LoginPage.js
 import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import toast, { Toaster } from "react-hot-toast";
+import toast from "react-hot-toast";
 import { useAuth } from "../App"; // Imports your auth logic from App.js
 import DownloadAppLink from "../components/DownloadAppLink";
 
@@ -20,10 +20,10 @@ const LoginPage = () => {
     setIsLoading(true); 
     try { 
       await login(email, password); 
-      toast.success("Login successful!"); 
+      toast.success("Login successful!", { id: "auth-login-success" }); 
       navigate("/");
     } catch (err) { 
-      toast.error(err.response?.data?.message || "Login failed"); 
+      toast.error(err.response?.data?.message || "Login failed", { id: "auth-login-error" }); 
     } finally {
       setIsLoading(false); 
     } 
@@ -34,10 +34,10 @@ const LoginPage = () => {
     setIsGuestLoading(true);
     try {
       await login("alumninetworkplatform@gmail.com", "Guest123!");
-      toast.success("Welcome, Guest!");
+      toast.success("Welcome, Guest!", { id: "auth-guest-success" });
       navigate("/"); 
     } catch (err) {
-      toast.error("Guest login failed.");
+      toast.error("Guest login failed.", { id: "auth-guest-error" });
     } finally {
       setIsGuestLoading(false); 
     }
@@ -45,7 +45,6 @@ const LoginPage = () => {
 
   return (
     <div className="page-container" style={{ maxWidth: 450 }}>
-      <Toaster />
       <div className="card" style={{ marginTop: 60 }}>
         <h2 className="heading" style={{ textAlign: "center" }}>Login</h2>
         <form onSubmit={submit}>

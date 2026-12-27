@@ -2,7 +2,7 @@
 import React, { useState, useEffect, useCallback, useRef } from "react";
 import { useSearchParams } from "react-router-dom";
 import axios from "axios";
-import toast, { Toaster } from "react-hot-toast";
+import toast from "react-hot-toast";
 import { io } from "socket.io-client";
 import { useAuth } from "../App"; 
 import { MessagesSkeleton } from "../components/Skeletons";
@@ -235,7 +235,7 @@ const MessagesPage = () => {
   };
 
   return (
-    <div className="page-container"><Toaster />
+    <div className="page-container">
       <div className="card" style={{ display: "flex", flexDirection: "column", height: "70vh", padding: 0, overflow: "hidden" }}>
         
         <div style={{ padding: "15px 20px", background: "var(--bg-color)", borderBottom: "1px solid var(--border-color)", display: "flex", alignItems: "center", justifyContent: "space-between" }}>

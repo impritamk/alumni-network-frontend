@@ -2,7 +2,7 @@
 import React, { useState, useEffect, useCallback } from "react";
 import { Link } from "react-router-dom";
 import axios from "axios";
-import toast, { Toaster } from "react-hot-toast";
+import toast from "react-hot-toast";
 import { useAuth } from "../App"; // Connects back to your auth logic
 import { ConnectionsSkeleton } from "../components/Skeletons";
 
@@ -56,7 +56,7 @@ const ConnectionsPage = () => {
   if (loading) return <ConnectionsSkeleton />;
     
   return (
-    <div className="page-container"><Toaster /><h1>My Network</h1>
+    <div className="page-container"><h1>My Network</h1>
       <div style={{ display: "flex", gap: 10, marginBottom: 20, borderBottom: "2px solid var(--border-color)" }}>
         <button onClick={() => setTab("connections")} style={{ background: "none", border: "none", padding: "12px 0", fontSize: "16px", fontWeight: tab === "connections" ? "700" : "500", color: tab === "connections" ? "var(--primary)" : "var(--text-muted)", borderBottom: tab === "connections" ? "3px solid var(--primary)" : "none", cursor: "pointer" }}>Connections ({connections.length})</button>
         <button onClick={() => setTab("pending")} style={{ background: "none", border: "none", padding: "12px 0", fontSize: "16px", fontWeight: tab === "pending" ? "700" : "500", color: tab === "pending" ? "var(--primary)" : "var(--text-muted)", borderBottom: tab === "pending" ? "3px solid var(--primary)" : "none", cursor: "pointer" }}>Pending ({pending.length})</button>

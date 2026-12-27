@@ -1,7 +1,7 @@
 // src/pages/JobsPage.js
 import React, { useState, useEffect, useCallback } from "react";
 import axios from "axios";
-import toast, { Toaster } from "react-hot-toast";
+import toast from "react-hot-toast";
 import { useAuth } from "../App";
 import { JobsSkeleton } from "../components/Skeletons";
 import {
@@ -529,7 +529,6 @@ const JobsPage = () => {
 
   return (
     <div className="page-container">
-      <Toaster />
       <div className="jobs-page-header">
         <div>
           <h1 style={{ margin: 0 }}>Job Board</h1>

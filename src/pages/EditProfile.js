@@ -2,7 +2,7 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
-import toast, { Toaster } from "react-hot-toast";
+import toast from "react-hot-toast";
 import { useAuth } from "../App"; 
 
 const EditProfile = () => {
@@ -59,7 +59,7 @@ const EditProfile = () => {
   };
 
   return (
-    <div className="page-container" style={{ maxWidth: 700 }}><Toaster />
+    <div className="page-container" style={{ maxWidth: 700 }}>
       <div className="card"><h2>Edit Profile</h2>
         <form onSubmit={submit}>
           <div style={{ display: "flex", gap: "10px", flexWrap: "wrap" }}>

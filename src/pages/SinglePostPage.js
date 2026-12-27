@@ -2,7 +2,7 @@
 import React, { useState, useEffect, useCallback } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import axios from "axios";
-import toast, { Toaster } from "react-hot-toast";
+import toast from "react-hot-toast";
 import { useAuth, PageSkeleton } from "../App";
 import { PostItem } from "../components/PostItem";
 
@@ -39,7 +39,6 @@ const SinglePostPage = () => {
 
   return (
     <div className="page-container" style={{ maxWidth: 700 }}>
-      <Toaster />
       <button onClick={() => navigate(-1)} style={{ background: "none", border: "none", color: "var(--text-muted)", cursor: "pointer", marginBottom: "15px", fontWeight: "bold" }}>
         <i className="fas fa-arrow-left"></i> Back
       </button>

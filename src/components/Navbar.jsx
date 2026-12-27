@@ -121,18 +121,35 @@ export default function Navbar() {
   }, [location.pathname]);
 
   useEffect(() => {
-    if (user) {
-      const fetchInd = async () => {
-        try {
-          const res = await axios.get("/api/user/indicators");
-          setIndicators(res.data);
-        } catch (err) {}
-      };
-      fetchInd();
-      const int = setInterval(fetchInd, 60000);
-      return () => clearInterval(int);
-    }
-  }, [user]);
+    if (!menuOpen) return undefined;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKeyDown = (e) => {
+      if (e.key === "Escape") setMenuOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [menuOpen]);
+
+  useEffect(() => {
+    if (!user?.id) return undefined;
+    let active = true;
+    const fetchInd = async () => {
+      try {
+        const res = await axios.get("/api/user/indicators");
+        if (active) setIndicators(res.data);
+      } catch (err) {}
+    };
+    fetchInd();
+    const intervalId = setInterval(fetchInd, 60000);
+    return () => {
+      active = false;
+      clearInterval(intervalId);
+    };
+  }, [user?.id]);
 
   const doLogout = () => {
     setMenuOpen(false);
@@ -329,6 +346,7 @@ export default function Navbar() {
       <aside
         className={`mobile-drawer ${menuOpen ? "open" : ""}`}
         aria-label="Account and secondary navigation"
+        aria-hidden={!menuOpen}
       >
         <div className="drawer-header">
           <div>
@@ -390,7 +408,7 @@ export default function Navbar() {
 
         <DownloadAppLink
           variant="button"
-          style={{ width: "100%", justifyContent: "flex-start", marginTop: 4 }}
+          style={{ width: "100%", justifyContent: "flex-start", marginTop: 2 }}
         />
 
         <button

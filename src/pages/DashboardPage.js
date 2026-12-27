@@ -2,7 +2,6 @@
 import React, { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import axios from "axios";
-import { Toaster } from "react-hot-toast";
 import { useAuth } from "../App"; // Connects back to your auth logic
 import { DashboardSkeleton } from "../components/Skeletons";
 
@@ -19,12 +18,17 @@ const DashboardPage = () => {
     const loadDashboardData = async () => { 
       try { 
         setLoading(true);
-        // 1. Fetch aggregate stats and pending connections using existing routes
-        const [alumniRes, jobsRes, pendingRes] = await Promise.all([ 
-          axios.get("/api/users/directory?limit=100"), 
+        // 1. Fetch aggregate stats, pending connections, and batchmates in parallel (zero waterfall)
+        const requests = [
+          axios.get("/api/users/directory?limit=100"),
           axios.get("/api/jobs"),
-          axios.get("/api/connections/pending-requests")
-        ]); 
+          axios.get("/api/connections/pending-requests"),
+        ];
+        if (user?.passout_year) {
+          requests.push(axios.get(`/api/users/directory?passoutYear=${user.passout_year}`));
+        }
+
+        const [alumniRes, jobsRes, pendingRes, batchRes] = await Promise.all(requests);
         
         const allAlumni = alumniRes.data.users || [];
         const allJobs = jobsRes.data.jobs || [];
@@ -35,10 +39,8 @@ const DashboardPage = () => {
         setRecentJobs(allJobs.slice(0, 3)); 
         setPendingCount(pendingRes.data.pending?.length || 0);
 
-        // 3. Find batchmates (people who graduated the same year)
-        if (user?.passout_year) {
-          const batchRes = await axios.get(`/api/users/directory?passoutYear=${user.passout_year}`);
-          // Filter out the current user, and take the first 4
+        // 3. Batchmates (filter out current user, take first 4)
+        if (batchRes) {
           const peers = (batchRes.data.users || []).filter(u => u.id !== user.id).slice(0, 4);
           setBatchmates(peers);
         }
@@ -53,7 +55,6 @@ const DashboardPage = () => {
   
   return (
     <div className="page-container" style={{ maxWidth: "1000px" }}>
-      <Toaster />
       
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end", marginBottom: "20px" }}>
         <div>

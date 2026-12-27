@@ -1,10 +1,11 @@
 // src/components/PostItem.js
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, lazy, Suspense } from "react";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
 import toast from "react-hot-toast";
-import Microlink from '@microlink/react';
 import { parseReferralPost } from "../utils/referralParser";
+
+const Microlink = lazy(() => import("@microlink/react"));
 
 export const PostItem = ({ post, user, onDelete, isSingleView = false }) => {
   const [currentPost, setCurrentPost] = useState(post);
@@ -217,7 +218,9 @@ export const PostItem = ({ post, user, onDelete, isSingleView = false }) => {
         </div>
       ) : firstUrl && !(referral.isReferral && referral.applyUrl) ? (
         <div onClick={(e) => e.stopPropagation()} style={{ marginBottom: "15px", overflow: "hidden", borderRadius: "8px", border: "1px solid var(--border-color)" }}>
-          <Microlink url={firstUrl} style={{ width: '100%', border: 'none', borderRadius: '8px' }} size="large" />
+          <Suspense fallback={<a href={firstUrl} target="_blank" rel="noopener noreferrer" style={{ display: "block", padding: "12px 14px", fontSize: "13px", wordBreak: "break-all" }}>{firstUrl}</a>}>
+            <Microlink url={firstUrl} style={{ width: '100%', border: 'none', borderRadius: '8px' }} size="large" />
+          </Suspense>
         </div>
       ) : null}
       

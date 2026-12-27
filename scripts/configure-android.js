@@ -10,8 +10,8 @@ const customResDir = path.join(rootDir, "resources", "android", "res");
 
 const PACKAGE_NAME = "app.vercel.alumni_network_frontend_sepia.twa";
 const APP_NAME = "ConnectAlumni";
-const VERSION_CODE = 2; // Previous APKPure TWA release was versionCode 1
-const VERSION_NAME = "2.0.0";
+const VERSION_CODE = 3; // Bumped from v2 (2.0.0) for APKPure update
+const VERSION_NAME = "2.0.1";
 
 if (!fs.existsSync(androidDir)) {
   console.error("android/ directory not found. Run `npx cap add android` first.");

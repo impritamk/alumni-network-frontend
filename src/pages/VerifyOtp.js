@@ -2,7 +2,7 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
-import toast, { Toaster } from "react-hot-toast";
+import toast from "react-hot-toast";
 
 const VerifyOtp = () => {
   const [otp, setOtp] = useState(""); 
@@ -53,7 +53,6 @@ const VerifyOtp = () => {
 
   return (
     <div className="page-container" style={{ maxWidth: 450 }}>
-      <Toaster />
       <div className="card" style={{ marginTop: 60 }}>
         <h2 className="heading" style={{ textAlign: "center" }}>Verify Email</h2>
         {email && <p style={{ textAlign: "center", color: "var(--text-muted)", marginBottom: 20, background: "var(--bg-color)", padding: "10px", borderRadius: "8px" }}>OTP sent to: <strong>{email}</strong></p>}

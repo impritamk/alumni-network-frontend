@@ -1,11 +1,12 @@
 // src/pages/RegisterPage.js
 import React, { useState } from "react";
-import { Link } from "react-router-dom";
-import toast, { Toaster } from "react-hot-toast";
+import { Link, useNavigate } from "react-router-dom";
+import toast from "react-hot-toast";
 import { useAuth } from "../App"; // Connects back to your auth logic
 
 const RegisterPage = () => {
   const { register } = useAuth();
+  const navigate = useNavigate();
   const [form, setForm] = useState({ 
     email: "", password: "", confirmPassword: "", firstName: "", lastName: "", 
     collegeName: "Chaibasa Engineering College", passoutYear: new Date().getFullYear() 
@@ -22,10 +23,10 @@ const RegisterPage = () => {
     try { 
       await register(form); 
       localStorage.setItem("pendingEmail", form.email.toLowerCase().trim()); 
-      toast.success("OTP sent!"); 
-      window.location.href = "/verify-otp"; 
+      toast.success("OTP sent!", { id: "auth-otp-sent" }); 
+      navigate("/verify-otp"); 
     } catch (err) { 
-      toast.error(err.response?.data?.message || "Registration failed"); 
+      toast.error(err.response?.data?.message || "Registration failed", { id: "auth-register-error" }); 
     } finally {
       setIsSubmitting(false);
     }
@@ -33,7 +34,6 @@ const RegisterPage = () => {
 
   return (
     <div className="page-container" style={{ maxWidth: 500 }}>
-      <Toaster />
       <div className="card" style={{ marginTop: 60 }}>
         <h2 className="heading" style={{ textAlign: "center" }}>Create Account</h2>
         <form onSubmit={submit}>

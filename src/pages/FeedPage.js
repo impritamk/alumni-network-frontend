@@ -2,7 +2,7 @@
 import React, { useState, useEffect, useCallback } from "react";
 import { Link, useNavigate } from "react-router-dom"; // Added useNavigate
 import axios from "axios";
-import toast, { Toaster } from "react-hot-toast";
+import toast from "react-hot-toast";
 import { useAuth } from "../App";
 import { FeedSkeleton } from "../components/Skeletons";
 import { PostItem } from "../components/PostItem";
@@ -395,7 +395,6 @@ const FeedPage = () => {
   
   return (
     <div className="page-container" style={{ maxWidth: 1100, margin: "0 auto" }}>
-      <Toaster />
       {showPostModal && ( <CreatePostModal onClose={() => setShowPostModal(false)} onSuccess={() => { setShowPostModal(false); setPage(1); fetchPosts(1, true); }} /> )}
       
       <div style={{ display: "flex", flexWrap: "wrap", gap: "25px", alignItems: "flex-start", justifyContent: "center" }}>

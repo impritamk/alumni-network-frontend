@@ -111,3 +111,16 @@ GitHub: @impritamk
 
 If you found this project interesting, please consider giving it a ⭐!
 
+---
+
+## 📱 Android App (Capacitor) & Release Notes
+
+- **Package ID:** `app.vercel.alumni_network_frontend_sepia.twa`
+- **Current Release:** `v2.0.1` (`versionCode: 3`, configured in `scripts/configure-android.js` and `package.json`)
+- **CI APK Build:** `.github/workflows/build-android.yml` builds a signed release APK (`ConnectAlumni-release-apk`) when `KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`, and `KEY_PASSWORD` GitHub Secrets are configured (falling back to a debug APK otherwise).
+- **Recent Fixes (`v2.0.1`):**
+  - Centralized single persistent `<Toaster>` in `App.js` with deduplication, dismiss button, and auto-dismiss watchdog so login/navigation toasts never stick.
+  - Cleaned up single-row desktop navigation (`>= 960px`, `whitespace-nowrap`) and mobile bottom-bar/drawer stacking and touch targets.
+  - Added `preloadFeed`, parallelized `DashboardPage` requests, deferred FontAwesome loading, lazy-loaded `@microlink/react` link previews, and added a 4.5s safety timeout on `SplashScreen`.
+
+

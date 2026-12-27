@@ -2,14 +2,28 @@ import React, { useEffect, useState } from "react";
 
 /**
  * Branded full-screen splash/loader shown during initial session hydration.
- * Smoothly fades out once loading completes and never blocks indefinitely.
+ * Smoothly fades out once loading completes and includes a hard safety timeout
+ * so it never hangs indefinitely.
  */
-const SplashScreen = ({ active }) => {
-  const [rendered, setRendered] = useState(active);
+const SplashScreen = ({ active, maxWaitMs = 4500 }) => {
+  const [timedOut, setTimedOut] = useState(false);
+  const shouldShow = active && !timedOut;
+  const [rendered, setRendered] = useState(shouldShow);
   const [exiting, setExiting] = useState(false);
 
   useEffect(() => {
-    if (active) {
+    if (!active) {
+      setTimedOut(false);
+      return undefined;
+    }
+    const safetyTimer = setTimeout(() => {
+      setTimedOut(true);
+    }, maxWaitMs);
+    return () => clearTimeout(safetyTimer);
+  }, [active, maxWaitMs]);
+
+  useEffect(() => {
+    if (shouldShow) {
       setRendered(true);
       setExiting(false);
       return undefined;
@@ -18,9 +32,9 @@ const SplashScreen = ({ active }) => {
     setExiting(true);
     const timer = setTimeout(() => {
       setRendered(false);
-    }, 260);
+    }, 180);
     return () => clearTimeout(timer);
-  }, [active]);
+  }, [shouldShow]);
 
   if (!rendered) return null;
 
